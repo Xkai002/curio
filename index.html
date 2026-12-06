@@ -1085,7 +1085,7 @@ body.on-article #src-rail{display:flex}
  * BUILD 是导出时间戳，所有数据请求都带 ?v=BUILD 破 GitHub Pages 的 CDN 缓存。 */
 window.__CURIO_STATIC__ = (function(){
   "use strict";
-  var BUILD = "1796558376080";
+  var BUILD = "1796559526170";
   var DATA = null;
   function data(){
     if(!DATA){
@@ -1745,11 +1745,6 @@ function applyPushStatus(r){
   if(line){ line.textContent = pushStateLine(); }
   var btn = $id("push-time-btn");
   if(btn && r.schedule){ btn.textContent = r.schedule; }
-  var tg = document.querySelector('[data-act="push-toggle"]');
-  if(tg){
-    tg.classList.toggle("on", !!r.enabled);
-    tg.setAttribute("aria-pressed", r.enabled ? "true" : "false");
-  }
   if(route.page === "daily"){ refreshListLocal(); }
 }
 
@@ -1765,13 +1760,10 @@ function migratePushOnce(){
 function togglePush(){
   var cur = !!(PUSH_STATUS && PUSH_STATUS.enabled);
   var want = !cur;
-  var tg = document.querySelector('[data-act="push-toggle"]');
-  if(tg){ tg.classList.toggle("on", want); }   /* 乐观：失败回滚 */
   api("POST","/api/push/config",{enabled:want}).then(function(r){
     applyPushStatus(r);
     toast(want ? "已开启每日推送" : "已关闭每日推送");
   }).catch(function(err){
-    if(tg){ tg.classList.toggle("on", cur); }
     toast((want ? "开启" : "关闭") + "推送失败：" + (err && err.message ? err.message : "未知错误"));
   });
 }
@@ -2973,12 +2965,6 @@ function refreshCurrent(){
     var cc = catOf(a);
     var ct = document.querySelector('.art-cat-btn');
     if(ct && cc){ ct.textContent = cc.name; ct.setAttribute("style", hueStyle(cc.hue)); }
-    var cp = $id("cat-pop");
-    if(cp && cc){
-      cp.querySelectorAll('[data-act="cat-pick"]').forEach(function(b){
-        b.classList.toggle("on", b.getAttribute("data-cat")===cc.id);
-      });
-    }
     renderNav(); renderArtbar(); renderMoreMenu(); positionPill(); syncBackupLine();
   }else{
     refreshListLocal();
@@ -3048,7 +3034,7 @@ function openLink(){
   $id("link-body").innerHTML =
     '<input class="link-input" id="link-url" placeholder="粘贴公众号文章链接 https://mp.weixin.qq.com/s/…" autocomplete="off">'+
     '<div class="link-hint" id="link-hint">支持微信公众号文章链接 · 抓取正文与图片 → 自动分类 → 进入首页</div>'+
-    '<button class="btn btn-jade" style="width:100%;justify-content:center" data-act="submit-link">'+icon("i-link")+'开始收录</button>';
+    '<button class="btn btn-jade" style="width:100%;justify-content:center">'+icon("i-link")+'开始收录</button>';
   setTimeout(function(){ var i = $id("link-url"); if(i){ i.focus(); } },120);
   var i = $id("link-url");
   if(i){ i.addEventListener("keydown",function(e){ if(e.key==="Enter"){ submitLink(); } }); }
@@ -3057,7 +3043,7 @@ function closeLink(){ var ov = $id("link-overlay"); if(ov){ ov.classList.remove(
 function linkResultHTML(hintText,isErr,urlValue){
   return '<input class="link-input" id="link-url" placeholder="粘贴公众号文章链接 https://mp.weixin.qq.com/s/…" autocomplete="off" value="'+esc(urlValue||"")+'">'+
     '<div class="link-hint'+(isErr?" err":"")+'" id="link-hint">'+esc(hintText)+'</div>'+
-    '<button class="btn btn-jade" style="width:100%;justify-content:center" data-act="submit-link">'+icon("i-link")+'重新收录</button>';
+    '<button class="btn btn-jade" style="width:100%;justify-content:center">'+icon("i-link")+'重新收录</button>';
 }
 function markStepsDone(){
   document.querySelectorAll("#link-body .step").forEach(function(el){ el.classList.remove("doing"); el.classList.add("done"); });
