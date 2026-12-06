@@ -1,1 +1,1 @@
-# curio-reads.github.io
+# curio
