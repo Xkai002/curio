@@ -1072,7 +1072,7 @@ body.on-article #src-rail{display:flex}
  * BUILD 是导出时间戳，所有数据请求都带 ?v=BUILD 破 GitHub Pages 的 CDN 缓存。 */
 window.__CURIO_STATIC__ = (function(){
   "use strict";
-  var BUILD = "1796552945437";
+  var BUILD = "1796553158219";
   var DATA = null;
   function data(){
     if(!DATA){
@@ -2916,17 +2916,6 @@ function refreshListLocal(){
 function refreshCurrent(){
   if(route.page==="article"){
     var a = artById(route.id); if(!a){ render(); return; }
-    document.querySelectorAll('[data-act="star"][data-id="'+a.id+'"]').forEach(function(b){
-      b.classList.toggle("star-on",!!a.star);
-      if(b.classList.contains("tool-btn")){ b.setAttribute("data-tip",a.star?"移出精选":"精选"); }
-    });
-    document.querySelectorAll('[data-act="later"][data-id="'+a.id+'"]').forEach(function(b){
-      b.classList.toggle("later-on",!!a.later);
-      if(b.classList.contains("tool-btn")){ b.setAttribute("data-tip",a.later?"移出稍后读":"稍后读"); }
-    });
-    var rb = document.querySelector('.art-bar [data-act="read-toggle"]');
-    if(rb){ rb.classList.toggle("read-on",!!a.read); rb.innerHTML = icon(a.read?"i-eye":"i-check-c"); rb.setAttribute("data-tip",a.read?"标为未读":"标为已读"); }
-    var rt = $id("read-state-txt"); if(rt){ rt.textContent = a.read?"已读":"未读"; }
     var cc = catOf(a);
     var ct = document.querySelector('.art-cat-btn');
     if(ct && cc){ ct.textContent = cc.name; ct.setAttribute("style", hueStyle(cc.hue)); }
