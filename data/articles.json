@@ -1,7 +1,7 @@
 {
  "version": 1,
- "build": "1796554286866",
- "generated": "2026-12-06T18:51:26+08:00",
+ "build": "1796558376080",
+ "generated": "2026-12-06T19:59:36+08:00",
  "count": 11,
  "categories": [
   {
@@ -60,7 +60,15 @@
    "category_hue": "blue",
    "url": "https://mp.weixin.qq.com/s/6TgflP0YZapTzj8t36kNLw",
    "md": "articles/2026/12/20261202-d8f648f5/index.md",
-   "mins": 20
+   "mins": 20,
+   "star": 1,
+   "later": 1,
+   "read": 1,
+   "note": "",
+   "note_at": 0,
+   "star_at": 1796278852498,
+   "later_at": 1796186602150,
+   "later_sort": 7
   },
   {
    "id": "20261130-efa851d9",
@@ -74,7 +82,15 @@
    "category_hue": "violet",
    "url": "https://mp.weixin.qq.com/s/Vo8h31Tk8fNDOpp3POR9hA",
    "md": "articles/2026/11/20261130-efa851d9/index.md",
-   "mins": 5
+   "mins": 5,
+   "star": 1,
+   "later": 1,
+   "read": 1,
+   "note": "",
+   "note_at": 0,
+   "star_at": 1796352057502,
+   "later_at": 1796266628122,
+   "later_sort": 1
   },
   {
    "id": "20261127-7caeb901",
@@ -88,7 +104,15 @@
    "category_hue": "cinnabar",
    "url": "https://mp.weixin.qq.com/s/x5SI1BLh27argS3wcPI_vw",
    "md": "articles/2026/11/20261127-7caeb901/index.md",
-   "mins": 3
+   "mins": 3,
+   "star": 0,
+   "later": 0,
+   "read": 1,
+   "note": "",
+   "note_at": 1796107167127,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 6
   },
   {
    "id": "20261124-434bcd02",
@@ -102,7 +126,15 @@
    "category_hue": "cinnabar",
    "url": "https://mp.weixin.qq.com/s/5jJlFpppVGX899Y-abc9QA",
    "md": "articles/2026/11/20261124-434bcd02/index.md",
-   "mins": 4
+   "mins": 4,
+   "star": 1,
+   "later": 0,
+   "read": 1,
+   "note": "",
+   "note_at": 1796126489145,
+   "star_at": 1796352063943,
+   "later_at": 0,
+   "later_sort": 7
   },
   {
    "id": "20261123-e98c0ac6",
@@ -116,7 +148,15 @@
    "category_hue": "jade",
    "url": "https://mp.weixin.qq.com/s/d-F3xUmKOyJVIPzI2oV2Wg",
    "md": "articles/2026/11/20261123-e98c0ac6/index.md",
-   "mins": 12
+   "mins": 12,
+   "star": 0,
+   "later": 1,
+   "read": 1,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 1796039489311,
+   "later_sort": 6
   },
   {
    "id": "20261123-249afa21",
@@ -130,7 +170,15 @@
    "category_hue": "violet",
    "url": "https://mp.weixin.qq.com/s/x4pnb-rsyuIHhQxcOHXU2Q",
    "md": "articles/2026/11/20261123-249afa21/index.md",
-   "mins": 5
+   "mins": 5,
+   "star": 0,
+   "later": 0,
+   "read": 1,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
   },
   {
    "id": "20261123-411b5083",
@@ -144,7 +192,15 @@
    "category_hue": "blue",
    "url": "https://mp.weixin.qq.com/s/gwj0xLNHPfToQnQJN7IkMA",
    "md": "articles/2026/11/20261123-411b5083/index.md",
-   "mins": 26
+   "mins": 26,
+   "star": 1,
+   "later": 0,
+   "read": 1,
+   "note": "",
+   "note_at": 1796558362464,
+   "star_at": 1796294820139,
+   "later_at": 0,
+   "later_sort": 0
   },
   {
    "id": "20261120-21c0eed6",
@@ -158,7 +214,15 @@
    "category_hue": "magenta",
    "url": "https://mp.weixin.qq.com/s/EBZlpti_w_GcS03t-auLqw",
    "md": "articles/2026/11/20261120-21c0eed6/index.md",
-   "mins": 20
+   "mins": 20,
+   "star": 0,
+   "later": 1,
+   "read": 1,
+   "note": "",
+   "note_at": 1796108720025,
+   "star_at": 0,
+   "later_at": 1795934267807,
+   "later_sort": 2
   },
   {
    "id": "20261104-37a6ab87",
@@ -172,7 +236,15 @@
    "category_hue": "magenta",
    "url": "https://mp.weixin.qq.com/s/T9_acg247gxzUNL4j5zrCw",
    "md": "articles/2026/11/20261104-37a6ab87/index.md",
-   "mins": 19
+   "mins": 19,
+   "star": 0,
+   "later": 1,
+   "read": 1,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 1795934284738,
+   "later_sort": 4
   },
   {
    "id": "20261023-0cac9853",
@@ -186,7 +258,15 @@
    "category_hue": "violet",
    "url": "https://mp.weixin.qq.com/s/uxpJ1_6WTwaIPJzqPuitCA",
    "md": "articles/2026/10/20261023-0cac9853/index.md",
-   "mins": 12
+   "mins": 12,
+   "star": 0,
+   "later": 1,
+   "read": 1,
+   "note": "",
+   "note_at": 1796108647467,
+   "star_at": 0,
+   "later_at": 1795934305109,
+   "later_sort": 3
   },
   {
    "id": "20260821-60cfbe4c",
@@ -200,7 +280,15 @@
    "category_hue": "magenta",
    "url": "https://mp.weixin.qq.com/s/NAdhdFrUq9-BKelqzqpwBQ",
    "md": "articles/2026/08/20260821-60cfbe4c/index.md",
-   "mins": 26
+   "mins": 26,
+   "star": 1,
+   "later": 1,
+   "read": 1,
+   "note": "",
+   "note_at": 1796104575791,
+   "star_at": 1796125836089,
+   "later_at": 1795934354902,
+   "later_sort": 5
   }
  ]
 }

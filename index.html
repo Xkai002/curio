@@ -929,6 +929,19 @@ body.on-article #src-rail{display:flex}
     transform:translateY(16px);transform-origin:50% 100%}
   #push-time-pop.show{transform:none}
 }
+/* ── 静态镜像：读的展示恢复，写控件一律不可点 ── */
+.ro-mark{cursor:default;pointer-events:none;user-select:none}
+.ro-mark:hover{background:none;color:var(--text3);transform:none}
+.ro-mark.star-on:hover{color:var(--gold)}
+.ro-mark.later-on:hover{color:var(--cinnabar)}
+.ro-mark.read-on:hover{color:var(--ok)}
+.card-acts.ro-acts{opacity:1}
+.m-act.ro-mark{color:var(--text3)}
+.m-act.ro-mark.star-on{color:var(--gold)}
+.q-idx{flex:none;width:22px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--text3)}
+.q-row{cursor:pointer}
+.note-box .note-body{padding:15px 18px;font-size:14px;line-height:1.95;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.note-read .note-status .ic{width:12px;height:12px;color:var(--ok)}
 </style>
 </head>
 <body>
@@ -1072,7 +1085,7 @@ body.on-article #src-rail{display:flex}
  * BUILD 是导出时间戳，所有数据请求都带 ?v=BUILD 破 GitHub Pages 的 CDN 缓存。 */
 window.__CURIO_STATIC__ = (function(){
   "use strict";
-  var BUILD = "1796554286866";
+  var BUILD = "1796558376080";
   var DATA = null;
   function data(){
     if(!DATA){
@@ -2211,7 +2224,7 @@ function afterRender(){
   if(route.page==="home"){ bindHome(); if(!mastCounted){ countUp(); mastCounted = true; } }
   else if(route.page==="article"){ bindArticle(); }
   else if(route.page==="settings"){ bindSettings(); }
-  else if(route.page==="later"){ bindDrag(); }
+  /* 只读镜像：不挂拖动排序（会写 later_sort） */
 }
 window.addEventListener("hashchange",render);
 
@@ -2302,6 +2315,7 @@ function renderArtbar(){
   var a = artById(route.id); if(!a){ row.innerHTML = ""; return; }
   var rail = $id("src-rail-link"); if(rail){ rail.href = wxUrl(a); }
   row.innerHTML =
+    '<span class="m-act ro-mark'+(a.star?" star-on":"")+'" aria-disabled="true" title="精选状态（导出快照）">'+icon("i-star")+'<span>精选</span></span>'+
     '<button class="m-act m-act-icon" data-act="read-open" data-src="artbar" aria-label="阅读设置"><span class="aa-mark">Aa</span></button>'+
     '<a class="m-act" href="'+esc(wxUrl(a))+'" target="_blank" rel="noopener">'+icon("i-ext")+'<span>原文</span></a>';
 }
@@ -2334,6 +2348,7 @@ function filteredArts(){
   var list = ARTS.slice();
   if(SEARCH_IDS){ list = list.filter(function(a){ return !!SEARCH_IDS[a.id]; }); }
   if(S.ui.cat!=="all"){ list = list.filter(function(a){ return catOf(a).id===S.ui.cat; }); }
+  if(S.ui.unread){ list = list.filter(function(a){ return !a.read; }); }
   list.sort(function(x,y){ return S.ui.sort==="new" ? artTs(y)-artTs(x) : artTs(x)-artTs(y); });
   return list;
 }
@@ -2362,6 +2377,7 @@ function filterbarHTML(){
     h += '<button class="pill'+(S.ui.cat===c.id?" on":"")+'" style="'+hueStyle(c.hue)+'" data-act="cat" data-cat="'+c.id+'">'+esc(c.name)+' <span class="n">'+(counts[c.id]||0)+'</span></button>';
   });
   h += '<span class="grow"></span>'+
+    '<button class="unread-pill'+(S.ui.unread?" on":"")+'" data-act="unread" aria-pressed="'+S.ui.unread+'"><span class="u-circle">'+icon("i-check")+'</span>只看未读</button>'+
     '<button class="pill" data-act="sort">'+icon(S.ui.sort==="new"?"i-chev-d":"i-chev-u")+(S.ui.sort==="new"?"最新":"最早")+'</button>'+
     '<button class="pill dice-btn" data-act="random" data-from="home">'+icon("i-dice")+'随机一篇</button>';
   return h;
@@ -2376,6 +2392,7 @@ function mFilterHTML(){
     '<button class="mfb-btn" data-act="sort">'+icon("i-sort")+'<span>'+(S.ui.sort==="new"?"最新":"最早")+'</span></button>'+
     '<button class="mfb-btn dice-btn" data-act="random" data-from="home">'+icon("i-dice")+'<span>随机一篇</span></button></div>'+
     '<div class="mfb-chips">'+
+    '<button class="unread-pill'+(S.ui.unread?" on":"")+'" data-act="unread" aria-pressed="'+S.ui.unread+'"><span class="u-circle">'+icon("i-check")+'</span>只看未读</button>'+
     '<button class="pill'+(S.ui.cat==="all"?" on":"")+'" data-act="cat" data-cat="all">全部 <span class="n">'+ARTS.length+'</span></button>';
   shown.forEach(function(c){
     h += '<button class="pill'+(S.ui.cat===c.id?" on":"")+'" style="'+hueStyle(c.hue)+'" data-act="cat" data-cat="'+c.id+'">'+esc(c.name)+' <span class="n">'+(counts[c.id]||0)+'</span></button>';
@@ -2390,12 +2407,14 @@ function filterAreaHTML(){
 }
 function cardHTML(a,i){
   var c = catOf(a);
-  return '<article class="card unread" style="--i:'+Math.min(i,10)+'" data-act="open" data-id="'+a.id+'">'+
+  return '<article class="card'+(a.read?" read":" unread")+'" style="--i:'+Math.min(i,10)+'" data-act="open" data-id="'+a.id+'">'+
     '<span class="card-time">'+fmtTime(artTs(a))+'</span><span class="card-dot"></span>'+
     '<div class="card-main"><div class="card-title">'+esc(a.title)+'</div>'+
     '<div class="card-sum">'+esc(a.summary)+'</div>'+
-    '<div class="card-meta"><span>'+esc(acctShort(a))+'</span><span class="tag" style="'+hueStyle(c.hue)+'">'+esc(c.name)+'</span></div></div>'+
-    '</article>';
+    '<div class="card-meta"><span>'+esc(acctShort(a))+'</span><span class="tag" style="'+hueStyle(c.hue)+'">'+esc(c.name)+'</span>'+(a.read?'<span class="read-tag">已读</span>':'')+'</div></div>'+
+    '<div class="card-acts ro-acts'+((a.star||a.later)?" has-on":"")+'">'+
+    '<span class="mini-btn ro-mark'+(a.star?" star-on":"")+'" aria-disabled="true" title="'+(a.star?"已精选":"未精选")+'">'+icon("i-star")+'</span>'+
+    '<span class="mini-btn ro-mark'+(a.later?" later-on":"")+'" aria-disabled="true" title="'+(a.later?"已加入稍后读":"未加入稍后读")+'">'+icon("i-bookmark")+'</span></div></article>';
 }
 function feedHTML(){
   var list = filteredArts();
@@ -2403,7 +2422,7 @@ function feedHTML(){
   var h = "";
   if(q){ h += '<div class="search-note">'+icon("i-search")+'<span>搜索 <b>「'+esc(q)+'」</b> · '+list.length+' 条结果</span><button data-act="clear-q">'+icon("i-x")+'清除</button></div>'; }
   if(!list.length){
-    var msg = q ? "没有找到匹配的文章。换个词试试，或清除筛选。" : (ARTS.length ? "这个分类下还没有文章。" : "镜像里还没有文章。等本机版收录并同步后，这里就会出现。");
+    var msg = q ? "没有找到匹配的文章。换个词试试，或清除筛选。" : (S.ui.unread ? "都读完了，一篇欠账都没有。" : (ARTS.length ? "这个分类下还没有文章。" : "镜像里还没有文章。等本机版收录并同步后，这里就会出现。"));
     return h+'<div class="empty">'+icon("i-feed")+'<p>'+msg+'</p></div>';
   }
   var groups = [], map = {};
@@ -2462,14 +2481,40 @@ function countUp(){
 
 /* ---------- 精选书架 ---------- */
 function viewShelf(){
-  var h = '<div class="page-head"><h1>精选书架</h1><span class="cnt">只读镜像</span><span class="hint">镜像不收录精选</span></div><div class="subrule"></div>';
-  return h+'<div class="empty">'+icon("i-star")+'<p>精选书架只在本机版可用。<br>镜像只展示已经收录的文章，不做点亮、排队与笔记。</p><p style="margin-top:12px"><button class="btn" data-act="nav" data-page="home">回到首页</button></p></div>';
+  var list = ARTS.filter(function(a){ return !!a.star; }).sort(function(x,y){ return (y.star_at||0)-(x.star_at||0); });
+  var h = '<div class="page-head"><h1>精选书架</h1><span class="cnt">'+list.length+' 篇</span><span class="hint">导出时的精选快照</span><span class="grow"></span><button class="btn dice-btn" data-act="random" data-from="shelf">'+icon("i-dice")+'随机一篇</button></div><div class="subrule"></div>';
+  if(!list.length){ return h+'<div class="empty">'+icon("i-star")+'<p>书架还空着。<br>电脑端点亮精选后，下一次同步会出现在这里。</p></div>'; }
+  h += '<div class="shelf">';
+  list.forEach(function(a,i){
+    var c = catOf(a);
+    h += '<button class="shelf-card" style="--i:'+i+';'+hueStyle(c.hue)+'" data-act="open" data-id="'+a.id+'">'+
+      '<span class="shelf-star mini-btn star-on ro-mark" aria-disabled="true" title="已在精选">'+icon("i-star")+'</span>'+
+      '<span class="tag" style="'+hueStyle(c.hue)+'">'+esc(c.name)+'</span>'+
+      '<div class="shelf-title">'+esc(a.title)+'</div>'+
+      '<div class="shelf-meta"><span>'+esc(acctShort(a))+'</span><span>·</span><span>'+fmtShort(artTs(a))+'</span></div>'+
+      (a.note?'<div class="shelf-note">'+icon("i-pen")+'<span>'+esc(String(a.note).slice(0,42))+(String(a.note).length>42?"…":"")+'</span></div>':'')+
+      '<div class="shelf-date">收藏于 '+fmtShort(a.star_at||artTs(a))+'</div></button>';
+  });
+  return h+'</div>';
 }
 
 /* ---------- 稍后读 ---------- */
 function viewLater(){
-  var h = '<div class="page-head"><h1>稍后读</h1><span class="cnt">只读镜像</span><span class="hint">镜像里没有欠账</span></div><div class="subrule"></div>';
-  return h+'<div class="empty">'+icon("i-bookmark")+'<p>稍后读只在本机版可用。<br>镜像里不做排队与已读标记，读完直接看下一题。</p><p style="margin-top:12px"><button class="btn" data-act="nav" data-page="home">回到首页</button></p></div>';
+  var ids = laterIds();
+  var h = '<div class="page-head"><h1>稍后读</h1><span class="cnt">'+ids.length+' 篇</span><span class="hint">导出时的稍后读快照，按优先级排列</span></div><div class="subrule"></div>';
+  if(!ids.length){ return h+'<div class="empty">'+icon("i-bookmark")+'<p>没有欠账。<br>电脑端加入稍后读后，下一次同步会出现在这里。</p></div>'; }
+  h += '<div class="queue" id="queue">';
+  ids.forEach(function(id,i){
+    var a = artById(id);
+    if(!a){ return; }
+    var ld = new Date(a.later_at||artTs(a)); ld.setHours(0,0,0,0);
+    var days = Math.max(0,Math.round((baseDate()-ld.getTime())/DAY));
+    h += '<div class="q-row" style="--i:'+i+'" data-qid="'+id+'" data-act="open" data-id="'+id+'">'+
+      '<span class="q-idx" aria-hidden="true">'+(i+1)+'</span>'+
+      '<div class="q-main"><div class="q-title">'+esc(a.title)+'</div><div class="q-meta">'+esc(acctShort(a))+' · 存入 '+(days===0?"今天":days+" 天前")+(a.read?' · <span class="read-tag">已读</span>':'')+'</div></div>'+
+      '</div>';
+  });
+  return h+'</div>';
 }
 function bindDrag(){
   var q = $id("queue"); if(!q){ return; }
@@ -2527,6 +2572,10 @@ function viewArticle(){
   }
   var wrapCls = "art-wrap"+(hasToc ? (S.tocOpen?"":" toc-closed") : " no-toc");
   var bar = '<div class="art-bar" id="art-bar"><button class="back-btn" data-act="back">'+icon("i-back")+'<span>返回</span></button><span class="grow"></span>'+
+    '<span class="tool-btn ro-mark'+(a.star?" star-on":"")+'" title="'+(a.star?"已精选":"未精选")+'" aria-disabled="true">'+icon("i-star")+'</span>'+
+    '<span class="tool-btn ro-mark'+(a.later?" later-on":"")+'" title="'+(a.later?"已在稍后读":"不在稍后读")+'" aria-disabled="true">'+icon("i-bookmark")+'</span>'+
+    '<span class="tool-btn ro-mark'+(a.read?" read-on":"")+'" title="'+(a.read?"已读":"未读")+'" aria-disabled="true">'+icon(a.read?"i-eye":"i-check-c")+'</span>'+
+    '<button class="tool-btn" id="btn-md" data-act="export-md" data-id="'+a.id+'" data-tip="导出 MD" aria-label="导出 Markdown">'+icon("i-download")+'</button>'+
     '<button class="tool-btn read-inline" id="btn-read" data-act="read-open" data-src="inline" data-tip="阅读设置" aria-label="阅读设置"><span class="aa-mark" style="font-family:var(--serif);font-weight:600;font-size:14px;line-height:1">Aa</span></button>'+
     (hasToc?'<button class="tool-btn'+(S.tocOpen?" toc-on":"")+'" id="btn-toc" data-act="toc-toggle" data-tip="'+(S.tocOpen?"收起目录":"展开目录")+'" aria-label="展开或收起目录">'+icon("i-panel")+'</button>':'')+
     '<a class="src-btn src-inline" href="'+esc(wxUrl(a))+'" target="_blank" rel="noopener"><span>微信原文</span>'+icon("i-ext")+'</a></div>';
@@ -2543,8 +2592,12 @@ function viewArticle(){
       '<span class="mono">'+fmtCn(artTs(a))+'</span>'+
       '<span class="mono">约 '+readMins(a)+' 分钟</span>'+
       '<span class="art-cat"><span class="tag" style="'+hueStyle(c.hue)+'">'+esc(c.name)+'</span></span>'+
+      '<span class="grow" style="flex:1"></span>'+
+      '<span class="mono" id="read-state-txt">'+(a.read?"已读":"未读")+'</span>'+
     '</div>'+
     '<div class="art-body" id="art-body">'+bodyInner+'</div>'+
+    (String(a.note||"").trim() ? '<div class="note-box note-read"><div class="note-head">'+icon("i-pen")+'<b>我的思考</b><span class="note-status">'+icon("i-check")+'导出快照 · '+fmtTime(a.note_at||artTs(a))+'</span></div>'+
+    '<div class="note-body">'+esc(String(a.note||"").replace(/\r\n/g,"\n"))+'</div></div>' : '')+
     '<div class="art-foot">'+
     (prevA?'<button class="next-card" data-act="open" data-id="'+prevA.id+'"><span class="lbl">'+icon("i-chev-l")+'更新的一篇</span><div class="t">'+esc(prevA.title)+'</div></button>':'')+
     (nextA?'<button class="next-card" data-act="open" data-id="'+nextA.id+'"><span class="lbl">更早的一篇'+icon("i-chev-r")+'</span><div class="t">'+esc(nextA.title)+'</div></button>':'')+
@@ -2916,6 +2969,7 @@ function refreshListLocal(){
 function refreshCurrent(){
   if(route.page==="article"){
     var a = artById(route.id); if(!a){ render(); return; }
+    var rt = $id("read-state-txt"); if(rt){ rt.textContent = a.read?"已读":"未读"; }
     var cc = catOf(a);
     var ct = document.querySelector('.art-cat-btn');
     if(ct && cc){ ct.textContent = cc.name; ct.setAttribute("style", hueStyle(cc.hue)); }
