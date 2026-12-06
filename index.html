@@ -1072,7 +1072,7 @@ body.on-article #src-rail{display:flex}
  * BUILD 是导出时间戳，所有数据请求都带 ?v=BUILD 破 GitHub Pages 的 CDN 缓存。 */
 window.__CURIO_STATIC__ = (function(){
   "use strict";
-  var BUILD = "1796551072278";
+  var BUILD = "1796552831119";
   var DATA = null;
   function data(){
     if(!DATA){
@@ -1104,6 +1104,14 @@ window.__CURIO_STATIC__ = (function(){
             if(!r.ok){ throw new Error("正文 "+r.status); }
             return r.text();
           }).then(function(txt){
+            /* md 里的图片是相对 md 所在目录的（images/001.png），而浏览器按**文档 URL** 解析，
+             * 所以必须把正文里的相对图片路径补成「相对站点根」的完整路径。 */
+            var dir = a.md.lastIndexOf("/") >= 0 ? a.md.slice(0, a.md.lastIndexOf("/") + 1) : "";
+            if(dir){
+              txt = txt.replace(/\]\(images\//g, "](" + dir + "images/")
+                       .replace(/src="images\//g, 'src="' + dir + 'images/')
+                       .replace(/src='images\//g, "src='" + dir + "images/");
+            }
             var row = {};
             Object.keys(a).forEach(function(k){ row[k] = a[k]; });
             row.markdown = txt;
