@@ -1,43 +1,6 @@
 {
  "version": 1,
- "build": "1796575654407",
- "count": 4,
- "items": [
-  {
-   "id": "hmxc1xe0pdx608y",
-   "article_id": "20261123-411b5083",
-   "exact": "最近新模型哐哐发，比如上周三凌晨，GPT-6.2 Astra来了。",
-   "prefix": "",
-   "suffix": "",
-   "note": "",
-   "created_at": 1796574258745
-  },
-  {
-   "id": "hmxc1yfv44bdgwi",
-   "article_id": "20261123-411b5083",
-   "exact": "Gemini也跟机关枪一",
-   "prefix": "哐哐发，比如上周三凌晨，GPT-6.2 Astra来了。然后",
-   "suffix": "样，上周四凌晨，又发布了一个备受好评的Gemini 4 Ne",
-   "note": "这是本地笔记：模型像人一样各有偏差。",
-   "created_at": 1796574307792
-  },
-  {
-   "id": "hmxc21b9rmau5wo",
-   "article_id": "20261123-411b5083",
-   "exact": "然后Gemini也跟机关枪一样",
-   "prefix": "",
-   "suffix": "",
-   "note": "热同步测试笔记",
-   "created_at": 1796574441807
-  },
-  {
-   "id": "hmxc23zhhmfs2ku",
-   "article_id": "20261120-21c0eed6",
-   "exact": "然后Gemini也跟机关枪一样",
-   "prefix": "",
-   "suffix": "",
-   "note": "第二条热同步笔记",
-   "created_at": 1796574566501
-  }
- ]
+ "build": "1796575694437",
+ "count": 0,
+ "items": []
 }
