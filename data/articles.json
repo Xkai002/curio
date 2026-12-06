@@ -1,0 +1,206 @@
+{
+ "version": 1,
+ "build": "1796551072278",
+ "generated": "2026-12-06T17:57:52+08:00",
+ "count": 11,
+ "categories": [
+  {
+   "id": "ai",
+   "name": "AI动态",
+   "hue": "jade",
+   "sort": 1
+  },
+  {
+   "id": "insight",
+   "name": "行业洞察",
+   "hue": "blue",
+   "sort": 2
+  },
+  {
+   "id": "tutorial",
+   "name": "AI教程",
+   "hue": "gold",
+   "sort": 3
+  },
+  {
+   "id": "people",
+   "name": "人物观点",
+   "hue": "cinnabar",
+   "sort": 4
+  },
+  {
+   "id": "tools",
+   "name": "工具资源",
+   "hue": "magenta",
+   "sort": 5
+  },
+  {
+   "id": "mind",
+   "name": "认知思维",
+   "hue": "violet",
+   "sort": 6
+  },
+  {
+   "id": "uncat",
+   "name": "未分类",
+   "hue": "gray",
+   "sort": 7
+  }
+ ],
+ "articles": [
+  {
+   "id": "20261202-d8f648f5",
+   "title": "Prompt和Skill之后，我们可能都得学一点「AI管理学」。",
+   "summary": "前几天，我写了一篇文章，分享了一下我是怎么让Claude、GPT和Gemini协同工作的。 那篇文章最后，我随口提了一句，我觉得未来我们每个人，可能都得学一点全",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1796169360000,
+   "category_id": "insight",
+   "category_name": "行业洞察",
+   "category_hue": "blue",
+   "url": "https://mp.weixin.qq.com/s/6TgflP0YZapTzj8t36kNLw",
+   "md": "articles/2026/12/20261202-d8f648f5/index.md",
+   "mins": 20
+  },
+  {
+   "id": "20261130-efa851d9",
+   "title": "凡是选择，都有代价",
+   "summary": "昨晚有个后台提问，这位同学说自己因为工作调动，到了一个更容易升迁但更忙的岗位，她对象的家境不错，于是希望自己可以回到原岗位，没有奋斗向上的动力，问我这种想法是不",
+   "account": "请辩",
+   "author": "蔡垒磊",
+   "published_at": 1796014019000,
+   "category_id": "mind",
+   "category_name": "认知思维",
+   "category_hue": "violet",
+   "url": "https://mp.weixin.qq.com/s/Vo8h31Tk8fNDOpp3POR9hA",
+   "md": "articles/2026/11/20261130-efa851d9/index.md",
+   "mins": 5
+  },
+  {
+   "id": "20261127-7caeb901",
+   "title": "菲尔兹奖后，王虹再获数学大奖：第二位获奖的中国数学家",
+   "summary": "王虹再获国际数学奖项。 11 月 25 日，法国高等科学研究所（IHES）发布消息，王虹获得 2026 年索菲·热尔曼奖（Sophie Germain Priz",
+   "account": "夕小瑶科技说",
+   "author": "乱码",
+   "published_at": 1795749054000,
+   "category_id": "people",
+   "category_name": "人物观点",
+   "category_hue": "cinnabar",
+   "url": "https://mp.weixin.qq.com/s/x5SI1BLh27argS3wcPI_vw",
+   "md": "articles/2026/11/20261127-7caeb901/index.md",
+   "mins": 3
+  },
+  {
+   "id": "20261124-434bcd02",
+   "title": "英伟达知错能改，全体起立！",
+   "summary": "上周我说了，没有老黄的英伟达，就不再是以前的英伟达了，我也不再看好。我大概是在这一周之前，把英伟达全部切换成qqq的，现在老黄回来了，达子涨回来了，qqq本就被",
+   "account": "请辩",
+   "author": "蔡垒磊",
+   "published_at": 1795487284000,
+   "category_id": "people",
+   "category_name": "人物观点",
+   "category_hue": "cinnabar",
+   "url": "https://mp.weixin.qq.com/s/5jJlFpppVGX899Y-abc9QA",
+   "md": "articles/2026/11/20261124-434bcd02/index.md",
+   "mins": 4
+  },
+  {
+   "id": "20261123-e98c0ac6",
+   "title": "上手实测GLM-5.4，国模出了个手感顶级的Coding旗舰",
+   "summary": "家人们，周一刚摸到工位，就被智谱炸醒了。。 **GLM-5.4 刚刚悄悄上线了。** 通知里就交代了三件事：采用全新的模型结构 **Loop Transform",
+   "account": "夕小瑶科技说",
+   "author": "夕小瑶编辑部",
+   "published_at": 1795413612000,
+   "category_id": "ai",
+   "category_name": "AI动态",
+   "category_hue": "jade",
+   "url": "https://mp.weixin.qq.com/s/d-F3xUmKOyJVIPzI2oV2Wg",
+   "md": "articles/2026/11/20261123-e98c0ac6/index.md",
+   "mins": 12
+  },
+  {
+   "id": "20261123-249afa21",
+   "title": "你的成长速度，取决于你所在的环境",
+   "summary": "总有年轻人会问我，说即将毕业，选什么工作？或者摆出两条路，问我怎么选？我给出的答案一般会基于一个原则，就是选那个能让年轻人成长更快的环境。而什么环境能让年轻人成",
+   "account": "请辩",
+   "author": "蔡垒磊",
+   "published_at": 1795406757000,
+   "category_id": "mind",
+   "category_name": "认知思维",
+   "category_hue": "violet",
+   "url": "https://mp.weixin.qq.com/s/x4pnb-rsyuIHhQxcOHXU2Q",
+   "md": "articles/2026/11/20261123-249afa21/index.md",
+   "mins": 5
+  },
+  {
+   "id": "20261123-411b5083",
+   "title": "毫无保留地分享一下，我是如何让Claude、GPT和Gemini完美协同的。",
+   "summary": "最近新模型哐哐发，比如上周三凌晨，GPT-6.2 Astra来了。 然后Gemini也跟机关枪一样，上周四凌晨，又发布了一个备受好评的Gemini 4 Neon",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1795391760000,
+   "category_id": "insight",
+   "category_name": "行业洞察",
+   "category_hue": "blue",
+   "url": "https://mp.weixin.qq.com/s/gwj0xLNHPfToQnQJN7IkMA",
+   "md": "articles/2026/11/20261123-411b5083/index.md",
+   "mins": 26
+  },
+  {
+   "id": "20261120-21c0eed6",
+   "title": "DeepSeek Harness发布100天了，想跟你分享这13个好用的插件玩法。",
+   "summary": "很多人之前都跟我说，能不能分享一些DeepSeek Harness的好用的用法和插件，正好，前几天，DeepSeek限额冲上了热搜。 因为Deepseek大砍A",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1795132560000,
+   "category_id": "tools",
+   "category_name": "工具资源",
+   "category_hue": "magenta",
+   "url": "https://mp.weixin.qq.com/s/EBZlpti_w_GcS03t-auLqw",
+   "md": "articles/2026/11/20261120-21c0eed6/index.md",
+   "mins": 20
+  },
+  {
+   "id": "20261104-37a6ab87",
+   "title": "开源我这折腾了1年的「Agent自动化系统」，愿所有人都能感受Agent的魅力。",
+   "summary": "周一发了一篇我的Agent自动化系统：折腾了整整1年，毫无保留地分享一下我这套Agent自动化系统。 发之前真的战战兢兢，因为这其实就是我自己这段时间的探索，我",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1793751540000,
+   "category_id": "tools",
+   "category_name": "工具资源",
+   "category_hue": "magenta",
+   "url": "https://mp.weixin.qq.com/s/T9_acg247gxzUNL4j5zrCw",
+   "md": "articles/2026/11/20261104-37a6ab87/index.md",
+   "mins": 19
+  },
+  {
+   "id": "20261023-0cac9853",
+   "title": "我好像陷入了某种，AI时代的虚无主义。",
+   "summary": "最近一段时间，我好像得了某种怪病。 我开始变得容易暴躁，开始更加没有耐心，我明明可以创造、改变很多东西了，但是我从中获得的快乐，好像变得越来越少了。 我想了很久",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1792715280000,
+   "category_id": "mind",
+   "category_name": "认知思维",
+   "category_hue": "violet",
+   "url": "https://mp.weixin.qq.com/s/uxpJ1_6WTwaIPJzqPuitCA",
+   "md": "articles/2026/10/20261023-0cac9853/index.md",
+   "mins": 12
+  },
+  {
+   "id": "20260821-60cfbe4c",
+   "title": "都Agent时代了，我还是想分享给你这12个我最常用的Prompt。",
+   "summary": "前两天发了个深度思考的Prompt，没想到大家反馈还挺好，然后也有人说，能不能把过去我写过以及一些最有用的Prompt整理个合集，再给大家分享一下。 然后我就翻",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1787270880000,
+   "category_id": "tools",
+   "category_name": "工具资源",
+   "category_hue": "magenta",
+   "url": "https://mp.weixin.qq.com/s/NAdhdFrUq9-BKelqzqpwBQ",
+   "md": "articles/2026/08/20260821-60cfbe4c/index.md",
+   "mins": 26
+  }
+ ]
+}
