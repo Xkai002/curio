@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1796622791459",
- "generated": "2026-12-07T13:53:11+08:00",
- "count": 11,
+ "build": "1796622823780",
+ "generated": "2026-12-07T13:53:43+08:00",
+ "count": 12,
  "categories": [
   {
    "id": "ai",
@@ -48,6 +48,28 @@
   }
  ],
  "articles": [
+  {
+   "id": "20261207-24f2277e",
+   "title": "AI与密码学危机始末。",
+   "summary": "过去的这一周，大家应该听过无数关于AI与密码学的传闻了。 再加上，比特币崩了，这一下子，热度更高了。 从12月3号开始，整个加密货币市场就进入了一种极度恐慌的状",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1796601360000,
+   "category_id": "insight",
+   "category_name": "行业洞察",
+   "category_hue": "blue",
+   "url": "https://mp.weixin.qq.com/s/u0Ov3dewRsz2dicW7Ts7Dw",
+   "md": "articles/2026/12/20261207-24f2277e/index.md",
+   "mins": 31,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
+  },
   {
    "id": "20261202-d8f648f5",
    "title": "Prompt和Skill之后，我们可能都得学一点「AI管理学」。",
