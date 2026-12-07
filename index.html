@@ -1143,7 +1143,7 @@ window.__CURIO_STATIC__ = (function(){
   /* 首屏先用 version.json 拿到当前 build，之后的 data 请求才带得对 ?v= */
   function ready(){
     if(!BOOTP){
-      BOOTP = dataFetch("version.json", false).then(function(v){
+      BOOTP = probeVersion().then(function(v){
         if(v && v.build){ BUILD = String(v.build); }
       }).catch(function(){ BOOTP = null; });
     }
@@ -1219,6 +1219,32 @@ window.__CURIO_STATIC__ = (function(){
       useChannel("raw");
     }).catch(function(){ /* 还是不通：保持 Pages */ });
   }
+  /* 静态⑤：两条通道各自都可能陈旧（raw 边缘缓存 300s、Pages CDN 600s），而且互不同步。
+     只看「主通道」会把页面钉在旧快照上（实测 raw 返回 200 但内容是旧的，粘在 raw 就再也不降级）。
+     所以：主通道没带来更新的 build 时，再问一次另一条通道，谁新用谁。
+     代价：只在「主通道陈旧」时多一次小请求（version.json 只有几十字节）。 */
+  function probeVersion(){
+    var primaryRaw = (chan === "raw");
+    var altRaw = !primaryRaw;
+    function one(raw){
+      var url = raw ? (RAW_BASE + "version.json") : "version.json";
+      return fetchT(withTs(url), raw ? 4000 : 8000, false);
+    }
+    function newer(v){ return v && v.build && Number(v.build) > Number(BUILD || 0); }
+    return one(primaryRaw).then(function(v){
+      if(newer(v)){ return v; }
+      return one(altRaw).then(function(w){
+        if(newer(w)){ useChannel(altRaw ? "raw" : "pages"); return w; }
+        return v;
+      }).catch(function(){ return v; });
+    }).catch(function(){
+      /* 主通道直接不可达：换另一条试一次，成功就切过去 */
+      return one(altRaw).then(function(w){
+        if(w){ useChannel(altRaw ? "raw" : "pages"); }
+        return w;
+      });
+    });
+  }
   function data(){
     if(!DATA){
       DATA = ready().then(function(){ return dataFetch("data/articles.json", false, BUILD); });
@@ -1284,6 +1310,7 @@ window.__CURIO_STATIC__ = (function(){
     /* 静态④ A3：正文图片兜底与探针都走同一个双通道取数 */
     dataFetch: dataFetch,
     probeFast: probeFast,
+    probeVersion: probeVersion,
     channel: function(){ return chan; }
   };
   Object.defineProperty(API, "build", { get: function(){ return BUILD; }, enumerable: true });
@@ -4007,7 +4034,7 @@ try{
     busy = true;
     /* 每分钟顺带试一次快通道（raw 被运营商挡住时自动留在 Pages） */
     if(Date.now() - fastProbeAt > 60000){ fastProbeAt = Date.now(); api.probeFast(); }
-    api.dataFetch("version.json", false).then(function(v){
+    api.probeVersion().then(function(v){
       /* build 是毫秒时间戳：只往新的方向切。raw 的 CDN 可能比 Pages 旧（它按路径缓存 300s），
        * 不加这个判断就会「倒着换」到更老的快照。 */
       if(v && v.build && Number(v.build) > Number(api.build || 0)){ return swap(v.build); }
