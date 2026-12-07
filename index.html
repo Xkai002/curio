@@ -1123,26 +1123,74 @@ body.on-article #src-rail{display:flex}
 <script>
 /* ── C1 静态镜像：把 api() 的数据来源换成只读的 data/articles.json ──
  * 只读镜像不连任何后端：写入类接口一律 reject，页面上的写控件已在导出时裁掉。
- * BUILD 是导出时间戳，所有数据请求都带 ?v=BUILD 破 GitHub Pages 的 CDN 缓存。 */
+ * 静态④ A3：双通道取数——先试 raw.githubusercontent（push 后秒级可见），
+ * 失败自动降级到 Pages 相对路径（CDN，可能旧几分钟）。通道粘性记在 localStorage，
+ * 探针每 60s 顺带重试一次快通道，成功就切回去。 */
 window.__CURIO_STATIC__ = (function(){
   "use strict";
-  var BUILD = "1796610087396";
+  var BUILD = "1796617401350";
+  var RAW_BASE = "https://raw.githubusercontent.com/Xkai002/curio/main/";
+  var CH_KEY = "jxwz.static.channel";
+  var chan = "raw";
+  var lastFastTry = 0;
   var DATA = null, HLDATA = null;
+  try{ if(localStorage.getItem(CH_KEY) === "pages"){ chan = "pages"; } }catch(e){}
+  function withTs(url){
+    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "v=" + BUILD + "&ts=" + Date.now();
+  }
+  function useChannel(next){
+    if(chan === next){ return; }
+    chan = next;
+    try{ localStorage.setItem(CH_KEY, next); }catch(e){}
+  }
+  /* 快通道给 4s：raw 不通时不让用户干等浏览器默认超时 */
+  function fetchT(url, ms, asText){
+    return new Promise(function(resolve, reject){
+      var opt = { cache: "no-store" };
+      var ctrl = null, timer = null;
+      if(typeof AbortController === "function"){
+        ctrl = new AbortController();
+        opt.signal = ctrl.signal;
+        timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, ms);
+      }
+      fetch(url, opt).then(function(r){
+        if(!r.ok){ throw new Error("HTTP " + r.status); }
+        return asText ? r.text() : r.json();
+      }).then(function(v){
+        if(timer){ clearTimeout(timer); }
+        resolve(v);
+      }, function(e){
+        if(timer){ clearTimeout(timer); }
+        reject(e);
+      });
+    });
+  }
+  function dataFetch(path, asText){
+    function hit(raw){
+      var url = raw ? (RAW_BASE + path) : path;
+      return fetchT(withTs(url), raw ? 4000 : 8000, asText).then(function(v){
+        useChannel(raw ? "raw" : "pages");
+        return v;
+      });
+    }
+    if(chan === "raw"){ return hit(true).catch(function(){ return hit(false); }); }
+    if(Date.now() - lastFastTry >= 60000){
+      lastFastTry = Date.now();
+      return hit(true).catch(function(){ return hit(false); });
+    }
+    return hit(false);
+  }
   function data(){
     if(!DATA){
-      DATA = fetch("data/articles.json?v="+BUILD).then(function(r){
-        if(!r.ok){ throw new Error("articles.json "+r.status); }
-        return r.json();
-      });
+      DATA = dataFetch("data/articles.json", false);
+      DATA.catch(function(){ DATA = null; });
     }
     return DATA;
   }
   function hlData(){
     if(!HLDATA){
-      HLDATA = fetch("data/highlights.json?v="+BUILD).then(function(r){
-        if(!r.ok){ throw new Error("highlights.json "+r.status); }
-        return r.json();
-      });
+      HLDATA = dataFetch("data/highlights.json", false);
+      HLDATA.catch(function(){ HLDATA = null; });
     }
     return HLDATA;
   }
@@ -1173,10 +1221,7 @@ window.__CURIO_STATIC__ = (function(){
         return data().then(function(j){
           var a = pick(id, j.articles);
           if(!a){ throw new Error("文章不存在："+id); }
-          return fetch(a.md+"?v="+BUILD).then(function(r){
-            if(!r.ok){ throw new Error("正文 "+r.status); }
-            return r.text();
-          }).then(function(txt){
+          return dataFetch(a.md, true).then(function(txt){
             /* md 里的图片是相对 md 所在目录的（images/001.png），而浏览器按**文档 URL** 解析，
              * 所以必须把正文里的相对图片路径补成「相对站点根」的完整路径。 */
             var dir = a.md.lastIndexOf("/") >= 0 ? a.md.slice(0, a.md.lastIndexOf("/") + 1) : "";
@@ -1197,7 +1242,10 @@ window.__CURIO_STATIC__ = (function(){
     },
     /* 静态③ B2：热同步探针要能读当前 build、切换 build 并丢弃旧缓存 */
     build: BUILD,
-    setBuild: function(b){ BUILD = String(b); DATA = null; HLDATA = null; API.build = BUILD; }
+    setBuild: function(b){ BUILD = String(b); DATA = null; HLDATA = null; API.build = BUILD; },
+    /* 静态④ A3：正文图片兜底与探针都走同一个双通道取数 */
+    dataFetch: dataFetch,
+    channel: function(){ return chan; }
   };
   return API;
 })();
@@ -3051,6 +3099,7 @@ function paintProgress(){
   var pct = p * 100;
   if(y > 0 && pct < 0.4){ pct = 0.4; }
   var fill = $id("read-fill"); if(fill){ fill.style.width = pct+"%"; }
+  progressFollowViewport();
   var act = -1;
   readMeta.ticks.forEach(function(f,i){ if(p >= f-0.0001){ act = i; } });
   if(act!==lastChap){
@@ -3070,6 +3119,49 @@ function relayoutSoon(){
   paintProgress();
 }
 function onArtResize(){ relayoutSoon(); }
+/* ══════════ 静态④ B3：进度条跟随「可视视口」而不是「布局视口」 ══════════
+   手机浏览器收起/展开地址栏时，布局视口不动而可视视口在动：position:fixed;top:0
+   仍贴在布局视口顶边，于是地址栏展开时进度条被顶到看不见的地方。
+   visualViewport.offsetTop 才是用户真正看到的顶边，用它把条平移下来；
+   宽度仍在同一帧里按 computeProgress(scrollY) 重算（B4：与滚动方向无关）。 */
+var vvRaf = 0;
+function progressFollowViewport(){
+  var bar = $id("read-progress");
+  if(!bar){ return; }
+  var vv = window.visualViewport;
+  var off = (vv && typeof vv.offsetTop === "number") ? vv.offsetTop : 0;
+  bar.style.transform = off ? ("translateY(" + off + "px)") : "translateZ(0)";
+}
+function onViewportShift(){
+  if(vvRaf){ return; }
+  vvRaf = requestAnimationFrame(function(){
+    vvRaf = 0;
+    progressFollowViewport();
+    if(route.page === "article"){ paintProgress(); }
+  });
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize", onViewportShift);
+  window.visualViewport.addEventListener("scroll", onViewportShift);
+}
+window.addEventListener("orientationchange", onViewportShift);
+/* 静态④ B6：手机真机几何取证（?vvdebug=1）—— 收尾删除 */
+if(/(^|[?&])vvdebug=1(&|$)/.test(location.search)){
+  var vvDbg = document.createElement("div");
+  vvDbg.id = "vvdebug";
+  vvDbg.style.cssText = "position:fixed;right:8px;top:8px;z-index:9999;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.72);color:#9ef;font:11px/1.4 monospace;white-space:pre;pointer-events:none";
+  document.body.appendChild(vvDbg);
+  setInterval(function(){
+    var vv = window.visualViewport;
+    var bar = $id("read-progress");
+    var r = bar ? bar.getBoundingClientRect() : null;
+    vvDbg.textContent = "vv.off=" + (vv ? Math.round(vv.offsetTop) : "-") +
+      " vv.h=" + (vv ? Math.round(vv.height) : "-") +
+      " barTop=" + (r ? Math.round(r.top) : "-") +
+      " sy=" + Math.round(window.scrollY) +
+      " tf=" + (bar ? (bar.style.transform || "none") : "-");
+  }, 400);
+}
 
 /* ---------- 日报 ---------- */
 function srcBreak(list){
@@ -3845,28 +3937,25 @@ try{
   bootFail(err);
 }
 
-/* ── 静态③ B2：镜像热同步探针 ──
- * 每 20s 读一次 version.json（带 ?ts= 破缓存），build 变了就换 articles/highlights 数据
- * 并就地重渲染当前路由，保留滚动位置；document.hidden 时暂停；失败静默。 */
+/* ── 静态④ A4：镜像热同步探针 ──
+ * 每 3s 读一次 version.json（raw 快通道优先，失败走 Pages），build 变了就换数据
+ * 并就地重渲染当前路由，保留滚动位置。document.hidden 暂停，回前台立即探一次。 */
 (function(){
+  if(window.__CURIO_HOT__){ return; }
+  window.__CURIO_HOT__ = 1;
   var api = window.__CURIO_STATIC__;
   if(!api){ return; }
+  var RAW_BASE = "https://raw.githubusercontent.com/Xkai002/curio/main/";
   var last = api.build;
   var timer = null, busy = false;
-  function getJson(url){
-    return fetch(url, {cache:"no-store"}).then(function(r){
-      if(!r.ok){ throw new Error("HTTP "+r.status); }
-      return r.json();
-    });
-  }
   function swap(b){
     var y = window.scrollY;
+    api.setBuild(b);
     return Promise.all([
-      getJson("data/articles.json?v="+b),
-      getJson("data/highlights.json?v="+b)
+      api.dataFetch("data/articles.json", false),
+      api.dataFetch("data/highlights.json", false).catch(function(){ return {items:[]}; })
     ]).then(function(res){
       var j = res[0], hj = res[1] || {items:[]};
-      api.setBuild(b);
       last = b;
       ARTS = j.articles || [];
       CATS = j.categories || [];
@@ -3895,13 +3984,27 @@ try{
   function tick(){
     if(document.hidden || busy){ return; }
     busy = true;
-    getJson("version.json?ts="+Date.now()).then(function(v){
+    api.dataFetch("version.json", false).then(function(v){
       if(v && v.build && v.build !== last){ return swap(v.build); }
     }).catch(function(){ /* 网络抖动：静默，等下一轮 */
     }).then(function(){ busy = false; });
   }
   if(timer){ clearInterval(timer); }
-  timer = setInterval(tick, 20000);
+  timer = setInterval(tick, 3000);
+  setTimeout(tick, 1200);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden){ tick(); } });
+  window.addEventListener("focus", tick);
+  window.addEventListener("online", tick);
+  /* 正文图片：Pages 上的大图可能还没进 CDN，失败就换 raw 再取一次（每张只试一次） */
+  document.addEventListener("error", function(ev){
+    var img = ev.target;
+    if(!img || img.tagName !== "IMG"){ return; }
+    if(img.getAttribute("data-raw-tried")){ return; }
+    var src = img.getAttribute("src") || "";
+    if(!src || /^(https?:)?\/\//i.test(src) || src.indexOf("data:") === 0){ return; }
+    img.setAttribute("data-raw-tried", "1");
+    img.src = RAW_BASE + src.replace(/^\.\//, "");
+  }, true);
 })();
 </script>
 </body>
