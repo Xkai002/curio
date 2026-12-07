@@ -1,7 +1,7 @@
 {
  "version": 1,
- "build": "1796610027361",
- "generated": "2026-12-07T10:20:27+08:00",
+ "build": "1796610087396",
+ "generated": "2026-12-07T10:21:27+08:00",
  "count": 11,
  "categories": [
   {
@@ -84,12 +84,12 @@
    "md": "articles/2026/11/20261130-efa851d9/index.md",
    "mins": 5,
    "star": 1,
-   "later": 1,
+   "later": 0,
    "read": 0,
    "note": "",
    "note_at": 0,
    "star_at": 1796352057502,
-   "later_at": 1796266628122,
+   "later_at": 0,
    "later_sort": 1
   },
   {
