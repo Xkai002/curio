@@ -1180,16 +1180,37 @@ window.__CURIO_STATIC__ = (function(){
     function hit(raw){
       var url = raw ? (RAW_BASE + path) : path;
       return fetchT(withTs(url), raw ? 4000 : 8000, asText).then(function(v){
-        /* raw 按路径缓存 300s：版本号对不上就是旧内容，宁可报错换通道，也不能把旧数据当新的渲染 */
-        if(expectBuild && v && v.build && String(v.build) !== String(expectBuild)){
-          throw new Error("stale-build");
-        }
         useChannel(raw ? "raw" : "pages");
         return v;
       });
     }
-    return chan === "raw" ? hit(true).catch(function(){ return hit(false); })
-                           : hit(false).catch(function(){ return hit(true); });
+    /* 两条通道都可能各自陈旧（raw 边缘缓存 300s、Pages CDN 600s）：
+       优先取 build 对得上的那份；两份都对不上就退而用先拿到的那份，
+       绝不能让「一个版本号对不上」把整页变成错误卡片。 */
+    var order = chan === "raw" ? [true, false] : [false, true];
+    var lastOk = null, lastErr = null;
+    function attempt(i){
+      if(i >= order.length){
+        if(lastOk){
+          /* 两份都陈旧：先把页面渲染出来，并把 BUILD 对齐到这份数据的真实版本，
+             这样一旦 version.json 追上来，探针的 build 比较就能把它换掉（自愈）。 */
+          if(lastOk && lastOk.build){ BUILD = String(lastOk.build); }
+          return Promise.resolve(lastOk);
+        }
+        return Promise.reject(lastErr || new Error("network"));
+      }
+      return hit(order[i]).then(function(v){
+        lastOk = v;
+        if(expectBuild && v && v.build && String(v.build) !== String(expectBuild)){
+          throw new Error("stale-build");
+        }
+        return v;
+      }).catch(function(e){
+        if(!lastOk){ lastErr = e; }
+        return attempt(i + 1);
+      });
+    }
+    return attempt(0);
   }
   /* 只在探针里调：粘在慢通道时，每分钟偷偷试一次快通道，通了就切回去 */
   function probeFast(){
