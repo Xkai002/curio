@@ -1,0 +1,2 @@
+# 每轮导出都会变的构建元数据，不进提交（客户端读 version.json）
+build.json

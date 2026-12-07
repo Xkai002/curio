@@ -1128,15 +1128,26 @@ body.on-article #src-rail{display:flex}
  * 探针每 60s 顺带重试一次快通道，成功就切回去。 */
 window.__CURIO_STATIC__ = (function(){
   "use strict";
-  var BUILD = "1796617553309";
+  /* BUILD 运行时从 version.json 读（静态④ A2：页面文本不随每次导出变化，
+   * 这样 site/index.html 只在 public/index.html 改动时才进 git，状态同步只提交 json）。 */
+  var BUILD = "";
+  var BOOTP = null;
   var RAW_BASE = "https://raw.githubusercontent.com/Xkai002/curio/main/";
   var CH_KEY = "jxwz.static.channel";
   var chan = "raw";
-  var lastFastTry = 0;
   var DATA = null, HLDATA = null;
   try{ if(localStorage.getItem(CH_KEY) === "pages"){ chan = "pages"; } }catch(e){}
   function withTs(url){
-    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "v=" + BUILD + "&ts=" + Date.now();
+    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "v=" + (BUILD || "0") + "&ts=" + Date.now();
+  }
+  /* 首屏先用 version.json 拿到当前 build，之后的 data 请求才带得对 ?v= */
+  function ready(){
+    if(!BOOTP){
+      BOOTP = dataFetch("version.json", false).then(function(v){
+        if(v && v.build){ BUILD = String(v.build); }
+      }).catch(function(){ BOOTP = null; });
+    }
+    return BOOTP;
   }
   function useChannel(next){
     if(chan === next){ return; }
@@ -1165,31 +1176,38 @@ window.__CURIO_STATIC__ = (function(){
       });
     });
   }
-  function dataFetch(path, asText){
+  function dataFetch(path, asText, expectBuild){
     function hit(raw){
       var url = raw ? (RAW_BASE + path) : path;
       return fetchT(withTs(url), raw ? 4000 : 8000, asText).then(function(v){
+        /* raw 按路径缓存 300s：版本号对不上就是旧内容，宁可报错换通道，也不能把旧数据当新的渲染 */
+        if(expectBuild && v && v.build && String(v.build) !== String(expectBuild)){
+          throw new Error("stale-build");
+        }
         useChannel(raw ? "raw" : "pages");
         return v;
       });
     }
-    if(chan === "raw"){ return hit(true).catch(function(){ return hit(false); }); }
-    if(Date.now() - lastFastTry >= 60000){
-      lastFastTry = Date.now();
-      return hit(true).catch(function(){ return hit(false); });
-    }
-    return hit(false);
+    return chan === "raw" ? hit(true).catch(function(){ return hit(false); })
+                           : hit(false).catch(function(){ return hit(true); });
+  }
+  /* 只在探针里调：粘在慢通道时，每分钟偷偷试一次快通道，通了就切回去 */
+  function probeFast(){
+    if(chan === "raw"){ return Promise.resolve(); }
+    return fetchT(withTs(RAW_BASE + "version.json"), 4000, false).then(function(){
+      useChannel("raw");
+    }).catch(function(){ /* 还是不通：保持 Pages */ });
   }
   function data(){
     if(!DATA){
-      DATA = dataFetch("data/articles.json", false);
+      DATA = ready().then(function(){ return dataFetch("data/articles.json", false, BUILD); });
       DATA.catch(function(){ DATA = null; });
     }
     return DATA;
   }
   function hlData(){
     if(!HLDATA){
-      HLDATA = dataFetch("data/highlights.json", false);
+      HLDATA = ready().then(function(){ return dataFetch("data/highlights.json", false, BUILD); });
       HLDATA.catch(function(){ HLDATA = null; });
     }
     return HLDATA;
@@ -1240,13 +1258,14 @@ window.__CURIO_STATIC__ = (function(){
       if(m === "GET"){ return ok({}); }
       return readOnly();
     },
-    /* 静态③ B2：热同步探针要能读当前 build、切换 build 并丢弃旧缓存 */
-    build: BUILD,
-    setBuild: function(b){ BUILD = String(b); DATA = null; HLDATA = null; API.build = BUILD; },
+    /* 静态③ B2 / 静态④ A2：build 是运行时从 version.json 读的，所以用 getter 暴露 */
+    setBuild: function(b){ BUILD = String(b); DATA = null; HLDATA = null; },
     /* 静态④ A3：正文图片兜底与探针都走同一个双通道取数 */
     dataFetch: dataFetch,
+    probeFast: probeFast,
     channel: function(){ return chan; }
   };
+  Object.defineProperty(API, "build", { get: function(){ return BUILD; }, enumerable: true });
   return API;
 })();
 "use strict";
@@ -3145,23 +3164,6 @@ if(window.visualViewport){
   window.visualViewport.addEventListener("scroll", onViewportShift);
 }
 window.addEventListener("orientationchange", onViewportShift);
-/* 静态④ B6：手机真机几何取证（?vvdebug=1）—— 收尾删除 */
-if(/(^|[?&])vvdebug=1(&|$)/.test(location.search)){
-  var vvDbg = document.createElement("div");
-  vvDbg.id = "vvdebug";
-  vvDbg.style.cssText = "position:fixed;right:8px;top:8px;z-index:9999;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.72);color:#9ef;font:11px/1.4 monospace;white-space:pre;pointer-events:none";
-  document.body.appendChild(vvDbg);
-  setInterval(function(){
-    var vv = window.visualViewport;
-    var bar = $id("read-progress");
-    var r = bar ? bar.getBoundingClientRect() : null;
-    vvDbg.textContent = "vv.off=" + (vv ? Math.round(vv.offsetTop) : "-") +
-      " vv.h=" + (vv ? Math.round(vv.height) : "-") +
-      " barTop=" + (r ? Math.round(r.top) : "-") +
-      " sy=" + Math.round(window.scrollY) +
-      " tf=" + (bar ? (bar.style.transform || "none") : "-");
-  }, 400);
-}
 
 /* ---------- 日报 ---------- */
 function srcBreak(list){
@@ -3946,17 +3948,15 @@ try{
   var api = window.__CURIO_STATIC__;
   if(!api){ return; }
   var RAW_BASE = "https://raw.githubusercontent.com/Xkai002/curio/main/";
-  var last = api.build;
-  var timer = null, busy = false;
+  var timer = null, busy = false, fastProbeAt = 0;
   function swap(b){
     var y = window.scrollY;
     api.setBuild(b);
     return Promise.all([
-      api.dataFetch("data/articles.json", false),
-      api.dataFetch("data/highlights.json", false).catch(function(){ return {items:[]}; })
+      api.dataFetch("data/articles.json", false, b),
+      api.dataFetch("data/highlights.json", false, b).catch(function(){ return {items:[]}; })
     ]).then(function(res){
       var j = res[0], hj = res[1] || {items:[]};
-      last = b;
       ARTS = j.articles || [];
       CATS = j.categories || [];
       SEARCH_IDS = null;
@@ -3984,8 +3984,12 @@ try{
   function tick(){
     if(document.hidden || busy){ return; }
     busy = true;
+    /* 每分钟顺带试一次快通道（raw 被运营商挡住时自动留在 Pages） */
+    if(Date.now() - fastProbeAt > 60000){ fastProbeAt = Date.now(); api.probeFast(); }
     api.dataFetch("version.json", false).then(function(v){
-      if(v && v.build && v.build !== last){ return swap(v.build); }
+      /* build 是毫秒时间戳：只往新的方向切。raw 的 CDN 可能比 Pages 旧（它按路径缓存 300s），
+       * 不加这个判断就会「倒着换」到更老的快照。 */
+      if(v && v.build && Number(v.build) > Number(api.build || 0)){ return swap(v.build); }
     }).catch(function(){ /* 网络抖动：静默，等下一轮 */
     }).then(function(){ busy = false; });
   }
