@@ -1,7 +1,7 @@
 {
  "version": 1,
- "build": "1796714375343",
- "generated": "2026-12-08T15:19:35+08:00",
+ "build": "1796714384918",
+ "generated": "2026-12-08T15:19:44+08:00",
  "count": 13,
  "categories": [
   {
@@ -61,12 +61,12 @@
    "url": "https://mp.weixin.qq.com/s/1Ba9eTDe6_FeLZMoarSNqQ",
    "md": "articles/2026/12/20261208-85d24d1e/index.md",
    "mins": 14,
-   "star": 0,
+   "star": 1,
    "later": 0,
    "read": 0,
    "note": "",
    "note_at": 0,
-   "star_at": 0,
+   "star_at": 1796714383290,
    "later_at": 0,
    "later_sort": 0
   },
