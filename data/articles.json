@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1796699272812",
- "generated": "2026-12-08T11:07:52+08:00",
- "count": 12,
+ "build": "1796714375343",
+ "generated": "2026-12-08T15:19:35+08:00",
+ "count": 13,
  "categories": [
   {
    "id": "ai",
@@ -48,6 +48,28 @@
   }
  ],
  "articles": [
+  {
+   "id": "20261208-85d24d1e",
+   "title": "分享一个我最近玩上瘾的Prompt，一句话把一切优化100倍。",
+   "summary": "这两周，推特上很流行一个Prompt，大家习惯性的称为： 100倍。 起因是之前GrokBot的大佬土豆姐发了一条推，说你的提示词，应该有点妄想。 比如，让XX",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1796687760000,
+   "category_id": "ai",
+   "category_name": "AI动态",
+   "category_hue": "jade",
+   "url": "https://mp.weixin.qq.com/s/1Ba9eTDe6_FeLZMoarSNqQ",
+   "md": "articles/2026/12/20261208-85d24d1e/index.md",
+   "mins": 14,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
+  },
   {
    "id": "20261207-24f2277e",
    "title": "AI与密码学危机始末。",
