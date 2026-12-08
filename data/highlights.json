@@ -1,7 +1,7 @@
 {
  "version": 1,
- "build": "1796714679659",
- "count": 7,
+ "build": "1796714786894",
+ "count": 8,
  "items": [
   {
    "id": "hmxedd4iusxosn7",
@@ -65,6 +65,15 @@
    "suffix": "在探索的时候，我希望Gemini尽可能疯狂，甚至提出一些看起",
    "note": "",
    "created_at": 1796714673367
+  },
+  {
+   "id": "hmxedjegprc0a8n",
+   "article_id": "20261208-85d24d1e",
+   "exact": "而且，独立验证的时候，一定要让模型自己去看原始的代码、数据和日志。千万别只把Gemini的报告发给Claude，让它看看这份报告有没有问题。有些报告从头到尾逻辑都很通顺，唯一的问题，就是第一行的数据就是错的。。。",
+   "prefix": "极其挑剔，最好能把Gemini提出的所有方案都给我质疑一遍。",
+   "suffix": "而这，确实就是Gemini 4 Neon能经常给我干出来的事",
+   "note": "原始代码、数据和日志+Gemini报告给到Claude、GPT来验证问题，接着再派活给Codex去执行，Gemini负责最后验证",
+   "created_at": 1796714693881
   }
  ]
 }
