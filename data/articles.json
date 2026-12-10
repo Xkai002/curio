@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1796797209941",
- "generated": "2026-12-09T14:20:10+08:00",
- "count": 13,
+ "build": "1796870156615",
+ "generated": "2026-12-10T10:35:56+08:00",
+ "count": 14,
  "categories": [
   {
    "id": "ai",
@@ -48,6 +48,28 @@
   }
  ],
  "articles": [
+  {
+   "id": "20261210-c4e3c0aa",
+   "title": "分享一个我自己的Agent调度Skill，让Claude、GPT和Gemini完美协同。",
+   "summary": "前段时间我给大家也分享过，我自己是如何进行多模型协同的。 在这篇文章：毫无保留地分享一下，我是如何让Claude、GPT和Gemini完美协同的和前两天的分享一",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1796860560000,
+   "category_id": "tools",
+   "category_name": "工具资源",
+   "category_hue": "magenta",
+   "url": "https://mp.weixin.qq.com/s/DJbTeSLYLn3qVMPA2O_5_g",
+   "md": "articles/2026/12/20261210-c4e3c0aa/index.md",
+   "mins": 17,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
+  },
   {
    "id": "20261208-85d24d1e",
    "title": "分享一个我最近玩上瘾的Prompt，一句话把一切优化100倍。",
