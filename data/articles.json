@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1796890805240",
- "generated": "2026-12-10T16:20:05+08:00",
- "count": 14,
+ "build": "1796954174776",
+ "generated": "2026-12-11T09:56:14+08:00",
+ "count": 15,
  "categories": [
   {
    "id": "ai",
@@ -48,6 +48,28 @@
   }
  ],
  "articles": [
+  {
+   "id": "20261211-7897b54a",
+   "title": "从0到1带你速通Google Antigravity，最新版完全攻略来了。",
+   "summary": "最近Gemini的热度，真的是直线飙升。 连带着Google家的Agent产品Antigravity，讨论的人也越来越多了。 周活用户，甚至都已经突破500万了",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1796946960000,
+   "category_id": "tools",
+   "category_name": "工具资源",
+   "category_hue": "magenta",
+   "url": "https://mp.weixin.qq.com/s/JQ46HMbVTNYuuIWl6LHPBQ",
+   "md": "articles/2026/12/20261211-7897b54a/index.md",
+   "mins": 24,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
+  },
   {
    "id": "20261210-c4e3c0aa",
    "title": "分享一个我自己的Agent调度Skill，让Claude、GPT和Gemini完美协同。",
