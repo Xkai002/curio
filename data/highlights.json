@@ -1,7 +1,7 @@
 {
  "version": 1,
- "build": "1796954174776",
- "count": 8,
+ "build": "1796954225326",
+ "count": 9,
  "items": [
   {
    "id": "hmxedd4iusxosn7",
@@ -74,6 +74,15 @@
    "suffix": "而这，确实就是Gemini 4 Neon能经常给我干出来的事",
    "note": "原始代码、数据和日志+Gemini报告给到Claude、GPT来独立验证问题，接着再派活给Codex去执行，Gemini负责验收",
    "created_at": 1796714693881
+  },
+  {
+   "id": "hmxic5cuvuq6py4",
+   "article_id": "20261211-7897b54a",
+   "exact": "五、进阶玩法",
+   "prefix": "。最后，给大家看看，这位奶坤的效果。[嵌入内容] 见原文05",
+   "suffix": "刚才用到的/grill-me，其实只是Antigravity",
+   "note": "",
+   "created_at": 1796954223703
   }
  ]
 }
