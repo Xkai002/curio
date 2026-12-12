@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1796982609122",
- "generated": "2026-12-11T17:50:09+08:00",
- "count": 15,
+ "build": "1797046079937",
+ "generated": "2026-12-12T11:28:00+08:00",
+ "count": 16,
  "categories": [
   {
    "id": "ai",
@@ -48,6 +48,28 @@
   }
  ],
  "articles": [
+  {
+   "id": "20261212-10b95047",
+   "title": "实测GPT-6.3 Astra，抱歉，这次我真的眩晕瘫坐了...",
+   "summary": "大周末的，本来准备睡觉了。 然后，OpenAI突然就发模型了。 我昨天还跟朋友说，大概率不会发的，因为，按照过去两年的概率推算，OpenAI在周五发模型的概率，",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1797033720000,
+   "category_id": "ai",
+   "category_name": "AI动态",
+   "category_hue": "jade",
+   "url": "https://mp.weixin.qq.com/s/hyMTfYGVwqakF9zPK97Prg",
+   "md": "articles/2026/12/20261212-10b95047/index.md",
+   "mins": 16,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
+  },
   {
    "id": "20261211-7897b54a",
    "title": "从0到1带你速通Google Antigravity，最新版完全攻略来了。",
