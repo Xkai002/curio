@@ -499,6 +499,21 @@ body.on-article #src-rail{display:block}
 .link-input:focus{border-color:var(--jade-deep);box-shadow:0 0 0 3px var(--jade-t)}
 .link-hint{font-size:12px;color:var(--text3);margin:9px 2px 15px}
 .link-hint.err{color:var(--danger)}
+/* 微信划线粘贴导入（点单: 同步微信划线） */
+.hlx-ta{width:100%;min-height:168px;max-height:38vh;background:var(--surface);border:1.5px solid var(--line2);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.85;color:var(--text);outline:none;resize:vertical;font-family:var(--sans);transition:border-color .25s,box-shadow .25s}
+.hlx-ta:focus{border-color:var(--jade-deep);box-shadow:0 0 0 3px var(--jade-t)}
+.hlx-ta::placeholder{color:var(--text3)}
+.hlx-how{font-size:12px;color:var(--text3);line-height:1.8;margin:0 2px 10px}
+.hlx-how b{color:var(--text2);font-weight:600}
+.hlx-res{margin-top:14px;display:flex;flex-direction:column;gap:7px;font-size:12.5px}
+.hlx-res .r{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border-radius:10px;background:var(--surface);color:var(--text2);line-height:1.7}
+.hlx-res .r .ic{width:14px;height:14px;flex:none;margin-top:3px}
+.hlx-res .r.ok .ic{color:var(--jade)}
+.hlx-res .r.skip .ic{color:var(--text3)}
+.hlx-res .r.warn .ic{color:var(--gold)}
+.hlx-res .r .q{word-break:break-all;color:var(--text3);font-size:12px}
+.hlx-sum{margin-top:11px;font-size:12.5px;color:var(--text2);line-height:1.8}
+.hlx-sum b{font-family:var(--mono);color:var(--text);font-weight:600}
 .steps{display:flex;flex-direction:column;margin-top:6px}
 .step{display:flex;align-items:center;gap:11px;padding:8px 2px;font-size:13.5px;color:var(--text3);transition:color .3s}
 .step .st-ic{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;flex:none;transition:.3s}
@@ -1088,6 +1103,14 @@ body.on-article #src-rail{display:flex}
 <div id="app-artbar"><div class="row" id="artbar-row"></div></div>
 
 <button id="to-top" class="tip-up" data-act="to-top" data-tip="回到顶部" aria-label="回到顶部"><svg class="ic"><use href="#i-arrow-u"/></svg></button>
+
+<div class="overlay" id="hl-import-overlay">
+  <div class="modal" role="dialog" aria-label="同步微信划线">
+    <div class="modal-head"><svg class="ic"><use href="#i-pen"/></svg><b>同步微信划线</b>
+      <button class="icon-btn x" data-act="hl-import-close" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body" id="hl-import-body"></div>
+  </div>
+</div>
 
 <div id="sheet-scrim" data-act="close-sheet"></div>
 <div id="sheet">
@@ -3519,6 +3542,73 @@ function openLink(){
   if(i){ i.addEventListener("keydown",function(e){ if(e.key==="Enter"){ submitLink(); } }); }
 }
 function closeLink(){ var ov = $id("link-overlay"); if(ov){ ov.classList.remove("open"); } }
+
+/* ---------- 同步微信划线（粘贴导入）----------
+   微信的划线数据只在需登录态的私有接口里，程序拿不到（DECISIONS §89/§90）。
+   唯一正当输入是用户自己复制出来的划线文字：粘贴 → 本地定位 → 落库 → 正文高亮。
+   本机版直调 /api/articles/:id/highlights/import；只读镜像下按钮不出现（MIRROR 守卫）。 */
+var hlImpBusy = false;
+function hlImportGuideHTML(){
+  return '<div class="hlx-how">在微信里打开这篇 → 点右上角 ⋯ → <b>复制原文</b>（或只复制你划了线的那几段），'+
+    '粘贴到下面。<br>站点会把每段文字在正文里定位，命中才落成划线；定位不到的会如实列出来。</div>';
+}
+function hlImportFormHTML(url){
+  return hlImportGuideHTML()+
+    '<textarea class="hlx-ta" id="hlx-raw" placeholder="把微信里复制的内容粘贴到这里……"></textarea>'+
+    '<div class="link-hint" id="hlx-hint">一段一行也可以，整篇复制也可以；重复的划线会自动跳过。</div>'+
+    '<button class="btn btn-jade" style="width:100%;justify-content:center" data-act="hl-import-run">'+icon("i-check")+'开始识别</button>';
+}
+function openHlImport(){
+  if(MIRROR){ return; }
+  if(route.page!=="article"){ return; }
+  var a = artById(route.id); if(!a){ return; }
+  closeMore();
+  var ov = $id("hl-import-overlay"); if(!ov){ return; }
+  hlImpBusy = false;
+  ov.classList.add("open");
+  $id("hl-import-body").innerHTML = hlImportFormHTML();
+  setTimeout(function(){ var t = $id("hlx-raw"); if(t){ t.focus(); } },140);
+}
+function closeHlImport(){ var ov = $id("hl-import-overlay"); if(ov){ ov.classList.remove("open"); } hlImpBusy = false; }
+function hlImportResultHTML(r){
+  var sm = r.summary || {total:0,imported:0,duplicate:0,notfound:0,ambiguous:0};
+  var items = r.items || [];
+  var rows = items.map(function(it){
+    if(it.status==="imported"){ return '<div class="r ok">'+icon("i-check")+'<div><div>已划线</div><div class="q">'+esc(it.exact||it.quote||"")+'</div></div></div>'; }
+    if(it.status==="duplicate"){ return '<div class="r skip">'+icon("i-check-c")+'<div><div>已存在，跳过</div><div class="q">'+esc(it.quote||"")+'</div></div></div>'; }
+    if(it.status==="ambiguous"){ return '<div class="r warn">'+icon("i-sort")+'<div><div>正文里出现多处以同样文字，无法确定位置，请手工划</div><div class="q">'+esc(it.quote||"")+'</div></div></div>'; }
+    return '<div class="r warn">'+icon("i-x")+'<div><div>正文里找不到这段文字</div><div class="q">'+esc(it.quote||"")+'</div></div></div>';
+  }).join("");
+  return '<div class="hlx-sum">识别 <b>'+sm.total+'</b> 段 · 新增 <b>'+sm.imported+'</b> · 已存在 <b>'+sm.duplicate+'</b> · 未定位 <b>'+(sm.notfound+sm.ambiguous)+'</b></div>'+
+    (rows?'<div class="hlx-res">'+rows+'</div>':'')+
+    '<div class="link-hint" style="margin-top:12px">'+(sm.imported?'划线已写进正文，关掉面板就能看到。':'这次没有新增划线。')+'</div>'+
+    '<button class="btn" style="width:100%;justify-content:center" data-act="hl-import-again">'+icon("i-undo")+'再导入一次</button>';
+}
+function submitHlImport(){
+  if(MIRROR || hlImpBusy) return;
+  var ta = $id("hlx-raw");
+  if(!ta) return;
+  var raw = String(ta.value||"");
+  if(!raw.trim()){ var h0 = $id("hlx-hint"); if(h0){ h0.textContent = "先粘贴一段内容"; h0.classList.add("err"); } ta.focus(); return; }
+  hlImpBusy = true;
+  var id = route.id;
+  $id("hl-import-body").innerHTML = '<div class="steps"><div class="step doing"><span class="st-ic">'+icon("i-check")+'</span><span>在正文里定位划线</span></div></div>';
+  api("POST","/api/articles/"+id+"/highlights/import",{raw:raw}).then(function(r){
+    hlImpBusy = false;
+    HL[id] = null; hlLoading[id] = false;
+    $id("hl-import-body").innerHTML = hlImportResultHTML(r);
+    api("GET","/api/articles/"+id+"/highlights").then(function(g){
+      HL[id] = (g.items||[]).slice();
+      if(route.page==="article" && route.id===id){ hlApply(); relayoutSoon(); }
+    }).catch(function(){});
+    var sm = r.summary||{};
+    if(sm.imported){ toast("已同步 "+sm.imported+" 条微信划线"); }
+  }).catch(function(err){
+    hlImpBusy = false;
+    $id("hl-import-body").innerHTML = '<div class="link-hint err">导入失败：'+esc(err.message)+'</div>'+
+      '<button class="btn" style="width:100%;justify-content:center" data-act="hl-import-again">'+icon("i-undo")+'重试</button>';
+  });
+}
 function linkResultHTML(hintText,isErr,urlValue){
   return '<input class="link-input" id="link-url" placeholder="粘贴公众号文章链接 https://mp.weixin.qq.com/s/…" autocomplete="off" value="'+esc(urlValue||"")+'">'+
     '<div class="link-hint'+(isErr?" err":"")+'" id="link-hint">'+esc(hintText)+'</div>'+
@@ -3838,6 +3928,14 @@ document.addEventListener("click",function(e){
   }
   else if(act==="art-cat"){ e.stopPropagation(); var pp = $id("cat-pop"); if(pp){ pp.classList.toggle("open"); } }
   else if(act==="more-toc"){ closeMore(); setTimeout(openSheet,180); }
+  else if(act==="hl-import"){ closeMore(); setTimeout(openHlImport,180); }
+  else if(act==="hl-import-close"){ closeHlImport(); }
+  else if(act==="hl-import-run"){ submitHlImport(); }
+  else if(act==="hl-import-again"){
+    hlImpBusy = false;
+    var hb = $id("hl-import-body"); if(hb){ hb.innerHTML = hlImportFormHTML(); }
+    setTimeout(function(){ var t2 = $id("hlx-raw"); if(t2){ t2.focus(); } },80);
+  }
   else if(act==="m-search"){
     var sb = $id("searchbox");
     if(sb){ sb.classList.toggle("m-open"); if(sb.classList.contains("m-open")){ var si = $id("search-input"); if(si){ si.focus(); } } }
