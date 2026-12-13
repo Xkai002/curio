@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1797154413733",
- "generated": "2026-12-13T17:33:33+08:00",
- "count": 18,
+ "build": "1797161032356",
+ "generated": "2026-12-13T19:23:52+08:00",
+ "count": 19,
  "categories": [
   {
    "id": "ai",
@@ -443,6 +443,28 @@
    "star_at": 1796125836089,
    "later_at": 1795934354902,
    "later_sort": 5
+  },
+  {
+   "id": "20260514-e0d53592",
+   "title": "为什么你会反复犯同一个错？",
+   "summary": "文：蔡垒磊 很多人是不是有这种感觉，就是明明道理我都已经懂了，好像也不是“我事实上没懂”，似乎是真的懂了，但就是做不到，或者就是还会在同样的地方犯同样的错？ 比",
+   "account": "请辩",
+   "author": "蔡垒磊",
+   "published_at": 1778735647000,
+   "category_id": "mind",
+   "category_name": "认知思维",
+   "category_hue": "violet",
+   "url": "https://mp.weixin.qq.com/s/Jl_v2lGkvL95cFZyb3SF1w",
+   "md": "articles/2026/05/20260514-e0d53592/index.md",
+   "mins": 5,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
   }
  ]
 }
