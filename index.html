@@ -3581,7 +3581,10 @@ function hlImportResultHTML(r){
   var items = r.items || [];
   var rows = items.map(function(it){
     if(it.status==="imported"){ return '<div class="r ok">'+icon("i-check")+'<div><div>已划线</div><div class="q">'+esc(it.exact||it.quote||"")+'</div></div></div>'; }
-    if(it.status==="duplicate"){ return '<div class="r skip">'+icon("i-check-c")+'<div><div>已存在，跳过</div><div class="q">'+esc(it.quote||"")+'</div></div></div>'; }
+    if(it.status==="duplicate"){
+      var why = it.overlap ? "与已有划线重叠，跳过" : "已存在，跳过";
+      return '<div class="r skip">'+icon("i-check-c")+'<div><div>'+why+'</div><div class="q">'+esc(it.quote||"")+'</div></div></div>';
+    }
     if(it.status==="ambiguous"){ return '<div class="r warn">'+icon("i-sort")+'<div><div>正文里出现多处以同样文字，无法确定位置，请手工划</div><div class="q">'+esc(it.quote||"")+'</div></div></div>'; }
     return '<div class="r warn">'+icon("i-x")+'<div><div>正文里找不到这段文字</div><div class="q">'+esc(it.quote||"")+'</div></div></div>';
   }).join("");
