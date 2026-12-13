@@ -2927,12 +2927,18 @@ function hlApply(){
   if(olds.length){ body.normalize(); }
   var list = hlList(hlArticle);
   if(!list.length){ return; }
+  /* 重叠保护：两条划线若在正文里区间相交，后一条会包进前一条的 <mark> 里（嵌套上色发暗）。
+     区间在「拼接后的纯文本」坐标系里恒定，所以这里直接记账跳过。 */
+  var spans = [];
   list.slice().sort(function(x,y){ return (x.created_at||0)-(y.created_at||0); }).forEach(function(h){
     var nodes = hlTextNodes(body);
     var full = nodes.map(function(n){ return n.nodeValue; }).join("");
     var at = hlLocate(full, h);
     if(at < 0){ return; }
-    hlWrap(nodes, at, at + String(h.exact||"").length, h.id, !!String(h.note||"").trim());
+    var ed = at + String(h.exact||"").length;
+    for(var si=0; si<spans.length; si++){ if(at < spans[si][1] && spans[si][0] < ed){ return; } }
+    spans.push([at, ed]);
+    hlWrap(nodes, at, ed, h.id, !!String(h.note||"").trim());
   });
 }
 function hlBind(id){
