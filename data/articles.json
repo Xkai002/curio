@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1797154344687",
- "generated": "2026-12-13T17:32:24+08:00",
- "count": 17,
+ "build": "1797154413733",
+ "generated": "2026-12-13T17:33:33+08:00",
+ "count": 18,
  "categories": [
   {
    "id": "ai",
@@ -159,6 +159,28 @@
    "later_sort": 0
   },
   {
+   "id": "20261207-e8099fb8",
+   "title": "未来还是不是现金为王？",
+   "summary": "大家都听过一句话，叫现金为王。现金是不是真的为王？当然不是了，这种过于简化的说法很误导人，真正的王是现金流，包括巴菲特的几次腰斩，也是靠现金流加仓，而不是靠现金",
+   "account": "请辩",
+   "author": "蔡垒磊",
+   "published_at": 1796623401000,
+   "category_id": "insight",
+   "category_name": "行业洞察",
+   "category_hue": "blue",
+   "url": "https://mp.weixin.qq.com/s/XnLeVjJMr4AoAlMVoEXu3A",
+   "md": "articles/2026/12/20261207-e8099fb8/index.md",
+   "mins": 4,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
+  },
+  {
    "id": "20261207-24f2277e",
    "title": "AI与密码学危机始末。",
    "summary": "过去的这一周，大家应该听过无数关于AI与密码学的传闻了。 再加上，比特币崩了，这一下子，热度更高了。 从12月3号开始，整个加密货币市场就进入了一种极度恐慌的状",
@@ -173,7 +195,7 @@
    "mins": 31,
    "star": 0,
    "later": 0,
-   "read": 0,
+   "read": 1,
    "note": "",
    "note_at": 0,
    "star_at": 0,
