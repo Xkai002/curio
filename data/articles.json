@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1797077038008",
- "generated": "2026-12-12T20:03:58+08:00",
- "count": 16,
+ "build": "1797154344687",
+ "generated": "2026-12-13T17:32:24+08:00",
+ "count": 17,
  "categories": [
   {
    "id": "ai",
@@ -111,6 +111,28 @@
    "note": "",
    "note_at": 0,
    "star_at": 1796873837018,
+   "later_at": 0,
+   "later_sort": 0
+  },
+  {
+   "id": "20261209-4314352b",
+   "title": "我只用一招，就能让你乐观起来",
+   "summary": "很多人可能不信，他们看到的都是社会不公，是社会的阴暗面，是年轻人难出头，阶层固化，是小时候被家庭伤害，长大了被朋友背叛，工作了被领导pua，被同事排挤，未来还要",
+   "account": "请辩",
+   "author": "蔡垒磊",
+   "published_at": 1796794511000,
+   "category_id": "mind",
+   "category_name": "认知思维",
+   "category_hue": "violet",
+   "url": "https://mp.weixin.qq.com/s/9e3g98RkndhOdr3eIua-VQ",
+   "md": "articles/2026/12/20261209-4314352b/index.md",
+   "mins": 5,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
    "later_at": 0,
    "later_sort": 0
   },
