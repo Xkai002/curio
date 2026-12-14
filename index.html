@@ -3581,7 +3581,8 @@ function hlSlimHtml(s){
 }
 function hlImportGuideHTML(){
   return '<div class="hlx-how">在微信 PC 阅读器里打开这篇，正文区点一下再 <b>Ctrl+A 全选 → Ctrl+C 复制</b>，'+
-    '粘贴到下面。<br>复制时会连划线一起带过来，站点直接按微信自己的划线边界落库，不猜、不补句。'+
+    '粘贴到下面。<br>复制会把划线一起带过来，站点直接按微信自己的划线边界落库，不猜、不补句；'+
+    '你在微信里取消掉的划线，整篇重导时也会同步删掉（只删导入来的，本站手划的不动）。'+
     '<br>（手机微信只能复制纯文字，没有划线标记，那种情况下站点会按段落尽力识别。）</div>';
 }
 function hlImportFormHTML(url){
@@ -3652,6 +3653,7 @@ function submitHlImport(){
     var sm = r.summary||{};
     if(sm.imported){ toast("已同步 "+sm.imported+" 条微信划线"); }
     else if(sm.extended){ toast("已补全 "+sm.extended+" 条划线"); }
+    else if(sm.removed){ toast("微信里取消了 "+sm.removed+" 条，已同步删除"); }
   }).catch(function(err){
     hlImpBusy = false;
     $id("hl-import-body").innerHTML = '<div class="link-hint err">导入失败：'+esc(err.message)+'</div>'+
