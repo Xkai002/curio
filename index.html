@@ -3577,10 +3577,17 @@ function openHlImport(){
 }
 function closeHlImport(){ var ov = $id("hl-import-overlay"); if(ov){ ov.classList.remove("open"); } hlImpBusy = false; }
 function hlImportResultHTML(r){
-  var sm = r.summary || {total:0,imported:0,duplicate:0,notfound:0,ambiguous:0};
+  var sm = r.summary || {total:0,imported:0,extended:0,merged:0,duplicate:0,notfound:0,ambiguous:0};
   var items = r.items || [];
   var rows = items.map(function(it){
-    if(it.status==="imported"){ return '<div class="r ok">'+icon("i-check")+'<div><div>已划线</div><div class="q">'+esc(it.exact||it.quote||"")+'</div></div></div>'; }
+    if(it.status==="imported"){
+      var t1 = it.completed ? "已划线（微信预览是半句，已补全到本段句末）" : "已划线";
+      return '<div class="r ok">'+icon("i-check")+'<div><div>'+t1+'</div><div class="q">'+esc(it.exact||it.quote||"")+'</div></div></div>';
+    }
+    if(it.status==="extended"){
+      var t2 = "已用完整句子替换原有的半句划线"+(it.replaced>1?"（"+it.replaced+" 条）":"");
+      return '<div class="r ok">'+icon("i-check")+'<div><div>'+t2+'</div><div class="q">'+esc(it.exact||"")+'</div></div></div>';
+    }
     if(it.status==="duplicate"){
       var why = it.overlap ? "与已有划线重叠，跳过" : "已存在，跳过";
       return '<div class="r skip">'+icon("i-check-c")+'<div><div>'+why+'</div><div class="q">'+esc(it.quote||"")+'</div></div></div>';
@@ -3588,9 +3595,10 @@ function hlImportResultHTML(r){
     if(it.status==="ambiguous"){ return '<div class="r warn">'+icon("i-sort")+'<div><div>正文里出现多处以同样文字，无法确定位置，请手工划</div><div class="q">'+esc(it.quote||"")+'</div></div></div>'; }
     return '<div class="r warn">'+icon("i-x")+'<div><div>正文里找不到这段文字</div><div class="q">'+esc(it.quote||"")+'</div></div></div>';
   }).join("");
-  return '<div class="hlx-sum">识别 <b>'+sm.total+'</b> 段 · 新增 <b>'+sm.imported+'</b> · 已存在 <b>'+sm.duplicate+'</b> · 未定位 <b>'+(sm.notfound+sm.ambiguous)+'</b></div>'+
+  var mergedTxt = sm.merged ? ' · 合并相邻 <b>'+sm.merged+'</b>' : '';
+  return '<div class="hlx-sum">识别 <b>'+sm.total+'</b> 段 · 新增 <b>'+(sm.imported||0)+'</b> · 补全 <b>'+(sm.extended||0)+'</b>'+mergedTxt+' · 已存在 <b>'+(sm.duplicate||0)+'</b> · 未定位 <b>'+((sm.notfound||0)+(sm.ambiguous||0))+'</b></div>'+
     (rows?'<div class="hlx-res">'+rows+'</div>':'')+
-    '<div class="link-hint" style="margin-top:12px">'+(sm.imported?'划线已写进正文，关掉面板就能看到。':'这次没有新增划线。')+'</div>'+
+    '<div class="link-hint" style="margin-top:12px">'+((sm.imported||sm.extended||sm.merged)?'划线已写进正文，关掉面板就能看到。':'这次没有新增划线。')+'</div>'+
     '<button class="btn" style="width:100%;justify-content:center" data-act="hl-import-again">'+icon("i-undo")+'再导入一次</button>';
 }
 function submitHlImport(){
@@ -3612,6 +3620,7 @@ function submitHlImport(){
     }).catch(function(){});
     var sm = r.summary||{};
     if(sm.imported){ toast("已同步 "+sm.imported+" 条微信划线"); }
+    else if(sm.extended){ toast("已补全 "+sm.extended+" 条划线"); }
   }).catch(function(err){
     hlImpBusy = false;
     $id("hl-import-body").innerHTML = '<div class="link-hint err">导入失败：'+esc(err.message)+'</div>'+
