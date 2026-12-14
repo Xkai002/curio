@@ -3554,14 +3554,40 @@ function closeLink(){ var ov = $id("link-overlay"); if(ov){ ov.classList.remove(
    唯一正当输入是用户自己复制出来的划线文字：粘贴 → 本地定位 → 落库 → 正文高亮。
    本机版直调 /api/articles/:id/highlights/import；只读镜像下按钮不出现（MIRROR 守卫）。 */
 var hlImpBusy = false;
+/* 粘贴时剪贴板里的 text/html（微信 PC 阅读器的划线就以 wx_text_underline 的 span 存在这里）。
+   textarea 只会收到纯文本，所以必须在 paste 事件里另外捞一份 HTML —— 这是「划线边界」
+   的唯一来源，纯文本只能靠猜。 */
+var hlImpHtml = "";
+/* 剪贴板 HTML 整篇能到 600 KB（划线是用 base64 的 2px 背景图画出来的），
+   而解析划线只认「哪个 span 带 wx_text_underline」+ 它的文字。
+   所以先按 StartFragment 切、丢掉所有属性和图片，体积掉到 ~26 KB 再发。
+   这是纯体积优化，不改变判定结果。 */
+function hlSlimHtml(s){
+  var t = String(s||"");
+  var m = /StartFragment:(\d+)/.exec(t), e = /EndFragment:(\d+)/.exec(t);
+  if(m && e){
+    var enc = new TextEncoder().encode(t);
+    if(+e[1] > +m[1] && +e[1] <= enc.length){
+      t = new TextDecoder().decode(enc.slice(+m[1], +e[1]));
+    }
+  }
+  t = t.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,"").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,"");
+  t = t.replace(/<img\b[^>]*>/gi,"");
+  t = t.replace(/<([a-zA-Z][a-zA-Z0-9]*)([^>]*)>/g,function(all,tag,attrs){
+    var ul = /class\s*=\s*"([^"]*)"/.exec(attrs);
+    return "<"+tag+((ul && /wx_text_underline/.test(ul[1]))?' class="wx_text_underline"':"")+">";
+  });
+  return t;
+}
 function hlImportGuideHTML(){
-  return '<div class="hlx-how">在微信里打开这篇 → 点右上角 ⋯ → <b>复制原文</b>（或只复制你划了线的那几段），'+
-    '粘贴到下面。<br>站点会把每段文字在正文里定位，命中才落成划线；定位不到的会如实列出来。</div>';
+  return '<div class="hlx-how">在微信 PC 阅读器里打开这篇，正文区点一下再 <b>Ctrl+A 全选 → Ctrl+C 复制</b>，'+
+    '粘贴到下面。<br>复制时会连划线一起带过来，站点直接按微信自己的划线边界落库，不猜、不补句。'+
+    '<br>（手机微信只能复制纯文字，没有划线标记，那种情况下站点会按段落尽力识别。）</div>';
 }
 function hlImportFormHTML(url){
   return hlImportGuideHTML()+
     '<textarea class="hlx-ta" id="hlx-raw" placeholder="把微信里复制的内容粘贴到这里……"></textarea>'+
-    '<div class="link-hint" id="hlx-hint">一段一行也可以，整篇复制也可以；重复的划线会自动跳过。</div>'+
+    '<div class="link-hint" id="hlx-hint">整篇复制最好；重复的划线会自动跳过。</div>'+
     '<button class="btn btn-jade" style="width:100%;justify-content:center" data-act="hl-import-run">'+icon("i-check")+'开始识别</button>';
 }
 function openHlImport(){
@@ -3571,11 +3597,12 @@ function openHlImport(){
   closeMore();
   var ov = $id("hl-import-overlay"); if(!ov){ return; }
   hlImpBusy = false;
+  hlImpHtml = "";
   ov.classList.add("open");
   $id("hl-import-body").innerHTML = hlImportFormHTML();
   setTimeout(function(){ var t = $id("hlx-raw"); if(t){ t.focus(); } },140);
 }
-function closeHlImport(){ var ov = $id("hl-import-overlay"); if(ov){ ov.classList.remove("open"); } hlImpBusy = false; }
+function closeHlImport(){ var ov = $id("hl-import-overlay"); if(ov){ ov.classList.remove("open"); } hlImpBusy = false; hlImpHtml = ""; }
 function hlImportResultHTML(r){
   var sm = r.summary || {total:0,imported:0,extended:0,merged:0,duplicate:0,notfound:0,ambiguous:0};
   var items = r.items || [];
@@ -3592,13 +3619,17 @@ function hlImportResultHTML(r){
       var why = it.overlap ? "与已有划线重叠，跳过" : "已存在，跳过";
       return '<div class="r skip">'+icon("i-check-c")+'<div><div>'+why+'</div><div class="q">'+esc(it.quote||"")+'</div></div></div>';
     }
+    if(it.status==="removed"){
+      return '<div class="r skip">'+icon("i-x")+'<div><div>微信里已取消这条划线，本地同步删除</div><div class="q">'+esc(it.quote||"")+'</div></div></div>';
+    }
     if(it.status==="ambiguous"){ return '<div class="r warn">'+icon("i-sort")+'<div><div>正文里出现多处以同样文字，无法确定位置，请手工划</div><div class="q">'+esc(it.quote||"")+'</div></div></div>'; }
     return '<div class="r warn">'+icon("i-x")+'<div><div>正文里找不到这段文字</div><div class="q">'+esc(it.quote||"")+'</div></div></div>';
   }).join("");
   var mergedTxt = sm.merged ? ' · 合并相邻 <b>'+sm.merged+'</b>' : '';
-  return '<div class="hlx-sum">识别 <b>'+sm.total+'</b> 段 · 新增 <b>'+(sm.imported||0)+'</b> · 补全 <b>'+(sm.extended||0)+'</b>'+mergedTxt+' · 已存在 <b>'+(sm.duplicate||0)+'</b> · 未定位 <b>'+((sm.notfound||0)+(sm.ambiguous||0))+'</b></div>'+
+  var removedTxt = sm.removed ? ' · 清掉已取消 <b>'+sm.removed+'</b>' : '';
+  return '<div class="hlx-sum">识别 <b>'+sm.total+'</b> 段 · 新增 <b>'+(sm.imported||0)+'</b> · 补全 <b>'+(sm.extended||0)+'</b>'+mergedTxt+removedTxt+' · 已存在 <b>'+(sm.duplicate||0)+'</b> · 未定位 <b>'+((sm.notfound||0)+(sm.ambiguous||0))+'</b></div>'+
     (rows?'<div class="hlx-res">'+rows+'</div>':'')+
-    '<div class="link-hint" style="margin-top:12px">'+((sm.imported||sm.extended||sm.merged)?'划线已写进正文，关掉面板就能看到。':'这次没有新增划线。')+'</div>'+
+    '<div class="link-hint" style="margin-top:12px">'+((sm.imported||sm.extended||sm.merged||sm.removed)?'划线已写进正文，关掉面板就能看到。':'这次没有新增划线。')+'</div>'+
     '<button class="btn" style="width:100%;justify-content:center" data-act="hl-import-again">'+icon("i-undo")+'再导入一次</button>';
 }
 function submitHlImport(){
@@ -3610,7 +3641,7 @@ function submitHlImport(){
   hlImpBusy = true;
   var id = route.id;
   $id("hl-import-body").innerHTML = '<div class="steps"><div class="step doing"><span class="st-ic">'+icon("i-check")+'</span><span>在正文里定位划线</span></div></div>';
-  api("POST","/api/articles/"+id+"/highlights/import",{raw:raw}).then(function(r){
+  api("POST","/api/articles/"+id+"/highlights/import",{raw:raw,html:hlImpHtml||""}).then(function(r){
     hlImpBusy = false;
     HL[id] = null; hlLoading[id] = false;
     $id("hl-import-body").innerHTML = hlImportResultHTML(r);
@@ -4069,6 +4100,15 @@ document.addEventListener("input",function(e){
     },300);
   }
 });
+/* 粘进导入框时顺手把 text/html 也接住（textarea 本身只收纯文本）。
+   先等粘贴落地再读 clipboardData，避免被后续的默认行为覆盖。 */
+document.addEventListener("paste",function(e){
+  var t = e.target;
+  if(!t || t.id!=="hlx-raw" || !e.clipboardData){ return; }
+  var h = "";
+  try{ h = String(e.clipboardData.getData("text/html")||""); }catch(err){ h = ""; }
+  hlImpHtml = /wx_text_underline|StartFragment:|id="js_content"/.test(h) ? hlSlimHtml(h) : "";
+},true);
 
 /* ---------- 启动 ---------- */
 function bootFail(err){
