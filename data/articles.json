@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1797259175060",
- "generated": "2026-12-14T22:39:35+08:00",
- "count": 21,
+ "build": "1797316851109",
+ "generated": "2026-12-15T14:40:51+08:00",
+ "count": 22,
  "categories": [
   {
    "id": "ai",
@@ -48,6 +48,28 @@
   }
  ],
  "articles": [
+  {
+   "id": "20261215-16fbdef9",
+   "title": "聊聊为何我如此喜欢GPT-6.3 Astra。",
+   "summary": "过去这三天，我真的过得非常非常开心。 久违的感受到了，创作的乐趣。 做出了一些被人喜欢的作品，一个周末，就扔出来了3个视频，单视频号，就被这么多人看过，特别开心",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1797294246000,
+   "category_id": "ai",
+   "category_name": "AI动态",
+   "category_hue": "jade",
+   "url": "https://mp.weixin.qq.com/s/22ejF1Eri_7KbtTFSJj2cw",
+   "md": "articles/2026/12/20261215-16fbdef9/index.md",
+   "mins": 18,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
+  },
   {
    "id": "20261212-10b95047",
    "title": "实测GPT-6.3 Astra，抱歉，这次我真的眩晕瘫坐了...",
