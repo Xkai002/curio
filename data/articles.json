@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1797324701779",
- "generated": "2026-12-15T16:51:41+08:00",
- "count": 23,
+ "build": "1797394427939",
+ "generated": "2026-12-16T12:13:48+08:00",
+ "count": 24,
  "categories": [
   {
    "id": "ai",
@@ -48,6 +48,28 @@
   }
  ],
  "articles": [
+  {
+   "id": "20261216-b204a166",
+   "title": "分享5种GPT-6.3 Astra的多模态神级玩法，我愿称之为当代赛博魔法。",
+   "summary": "这次GPT-6.3 Astra在3D能力上的巨幅进步之外，其实还有一个强到夸张的能力，就是多模态的能力。 这一次，GPT-6.3 Astra原生支持视频和音频的",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1797378960000,
+   "category_id": "ai",
+   "category_name": "AI动态",
+   "category_hue": "jade",
+   "url": "https://mp.weixin.qq.com/s/R4OlnD1vV3ZhqfVGsX_7QQ",
+   "md": "articles/2026/12/20261216-b204a166/index.md",
+   "mins": 14,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
+  },
   {
    "id": "20261215-16fbdef9",
    "title": "聊聊为何我如此喜欢GPT-6.3 Astra。",
