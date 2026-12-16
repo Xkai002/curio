@@ -1,7 +1,7 @@
 {
  "version": 1,
- "build": "1797394427939",
- "generated": "2026-12-16T12:13:48+08:00",
+ "build": "1797401364684",
+ "generated": "2026-12-16T14:09:24+08:00",
  "count": 24,
  "categories": [
   {
@@ -63,7 +63,7 @@
    "mins": 14,
    "star": 0,
    "later": 0,
-   "read": 0,
+   "read": 1,
    "note": "",
    "note_at": 0,
    "star_at": 0,
