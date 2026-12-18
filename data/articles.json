@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1797401364684",
- "generated": "2026-12-16T14:09:24+08:00",
- "count": 24,
+ "build": "1797556281797",
+ "generated": "2026-12-18T09:11:21+08:00",
+ "count": 25,
  "categories": [
   {
    "id": "ai",
@@ -48,6 +48,28 @@
   }
  ],
  "articles": [
+  {
+   "id": "20261218-517079b8",
+   "title": "毫无保留地分享一下，我用GPT-6.3 Astra复原圆明园的完整工作流。",
+   "summary": "我也完全没想到，我上周末的用GPT-6.3 Astra通过3D建模复刻圆明园的视频，会在网上传播的如此之广... 单视频号，就有近千万的播放... \\[视频\\]",
+   "account": "数字生命卡兹克",
+   "author": null,
+   "published_at": 1797552200000,
+   "category_id": "tutorial",
+   "category_name": "AI教程",
+   "category_hue": "gold",
+   "url": "https://mp.weixin.qq.com/s/S6P9gXTWy1r9B7qc46KfTQ",
+   "md": "articles/2026/12/20261218-517079b8/index.md",
+   "mins": 28,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
+  },
   {
    "id": "20261216-b204a166",
    "title": "分享5种GPT-6.3 Astra的多模态神级玩法，我愿称之为当代赛博魔法。",
