@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1797556297638",
- "generated": "2026-12-18T09:11:37+08:00",
- "count": 25,
+ "build": "1797577242279",
+ "generated": "2026-12-18T15:00:42+08:00",
+ "count": 26,
  "categories": [
   {
    "id": "ai",
@@ -48,6 +48,28 @@
   }
  ],
  "articles": [
+  {
+   "id": "20261218-a4fef58d",
+   "title": "什么时候才可以说放弃？",
+   "summary": "当我们在一件事情上做到瓶颈的时候，该放弃还是继续坚持？注意，这个时候跟你说一堆老话道理的人，都是在放屁，连你自己在事后归纳总结的，大都也是放屁。 因为你们都在事",
+   "account": "请辩",
+   "author": "蔡垒磊",
+   "published_at": 1797568854000,
+   "category_id": "mind",
+   "category_name": "认知思维",
+   "category_hue": "violet",
+   "url": "https://mp.weixin.qq.com/s/rFopG9qgymmJWYTfko8uxw",
+   "md": "articles/2026/12/20261218-a4fef58d/index.md",
+   "mins": 4,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
+  },
   {
    "id": "20261218-517079b8",
    "title": "毫无保留地分享一下，我用GPT-6.3 Astra复原圆明园的完整工作流。",
