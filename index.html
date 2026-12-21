@@ -2019,6 +2019,8 @@ function artById(id){
   return null;
 }
 function artTs(a){ return a.published_at || a.fetched_at || 0; }
+/* 收录时间（本地服务入库时写入的 fetched_at）；日报「今日收录」只认它，与文章发布日期无关 */
+function ingestTs(a){ return Number(a.fetched_at)||0; }
 function st(id){
   var a = artById(id);
   if(!a){ return {read:false,star:false,later:false,note:"",noteAt:0,starAt:0,laterAt:0,laterSort:0}; }
@@ -3252,13 +3254,14 @@ function viewDaily(){
   var arts = ARTS;
   var minOff = 0;
   arts.forEach(function(a){
-    var d = new Date(artTs(a)); d.setHours(0,0,0,0);
+    var t = ingestTs(a); if(!t){ return; }
+    var d = new Date(t); d.setHours(0,0,0,0);
     var off = Math.round((d.getTime()-baseDate())/DAY);
     if(off<minOff){ minOff = off; }
   });
   reportOff = Math.max(minOff,Math.min(0,reportOff));
   var dayStart = baseDate()+reportOff*DAY, dayEnd = dayStart+DAY;
-  var collected = arts.filter(function(a){ return artTs(a)>=dayStart && artTs(a)<dayEnd; }).sort(function(x,y){ return artTs(y)-artTs(x); });
+  var collected = arts.filter(function(a){ var t = ingestTs(a); return t>=dayStart && t<dayEnd; }).sort(function(x,y){ return ingestTs(y)-ingestTs(x); });
   var starred = arts.filter(function(a){ var t = a.star_at||0; return a.star && t>=dayStart && t<dayEnd; });
   var f = fmtDay(dayStart);
   var issue = Math.floor((dayStart - new Date(new Date().getFullYear(),0,1).getTime())/DAY)+1;
@@ -3268,7 +3271,7 @@ function viewDaily(){
     '<div><div class="report-date">'+f.label+' · '+f.md+' '+f.week+'</div><div class="report-issue">第 '+issue+' 期 · DAILY</div></div>'+
     '<button class="icon-btn" data-act="rep-next" '+(reportOff>=0?'disabled style="opacity:.3;pointer-events:none"':'')+' aria-label="后一天">'+icon("i-chev-r")+'</button></div>';
   h += '<div class="rep-sec"><div class="rep-sec-head"><h3>今日收录</h3><span class="n">'+collected.length+' 篇</span></div>';
-  h += collected.length ? collected.map(function(a){ return '<button class="rep-row" data-act="open" data-id="'+a.id+'"><span class="tm">'+fmtTime(artTs(a))+'</span><span class="t">'+esc(a.title)+'</span><span class="s">'+esc(acctShort(a))+'</span></button>'; }).join("") : '<p class="rep-empty">今日暂无收录。</p>';
+  h += collected.length ? collected.map(function(a){ return '<button class="rep-row" data-act="open" data-id="'+a.id+'"><span class="tm">'+fmtTime(ingestTs(a))+'</span><span class="t">'+esc(a.title)+'</span><span class="s">'+esc(acctShort(a))+'</span></button>'; }).join("") : '<p class="rep-empty">今日暂无收录。</p>';
   h += '</div><div class="rep-sec"><div class="rep-sec-head"><h3>今日精选</h3><span class="n">'+starred.length+' 篇</span></div>';
   h += starred.length ? starred.map(function(a){ return '<button class="rep-row" data-act="open" data-id="'+a.id+'"><span class="tm">'+fmtTime(a.star_at||artTs(a))+'</span><span class="t">'+esc(a.title)+'</span><span class="s" style="color:var(--gold)">精选</span></button>'; }).join("") : '<p class="rep-empty">今日暂无精选。</p>';
   h += '</div><div class="rep-sec"><div class="rep-sec-head"><h3>稍后读欠账</h3><span class="n">'+laterN+' 篇</span></div><button class="rep-row" data-act="nav" data-page="later"><span class="tm">'+icon("i-bookmark")+'</span><span class="t">还有 '+laterN+' 篇在排队</span><span class="s" style="color:var(--jade)">去读 →</span></button></div>';
@@ -3678,11 +3681,11 @@ function submitLink(){
     if(hint){ hint.textContent = "链接格式不对：需要以 https://mp.weixin.qq.com/ 开头"; hint.classList.add("err"); }
     inp.focus(); return;
   }
-  var dup = ARTS.filter(function(a){ return a.url===url; })[0];
-  if(dup){
+  var dupId = matchArticleByUrl(url);
+  if(dupId){
     var hint2 = $id("link-hint");
-    if(hint2){ hint2.textContent = "这篇已经收录过了，直接带你过去。"; hint2.classList.remove("err"); }
-    setTimeout(function(){ closeLink(); go("article",dup.id); },700);
+    if(hint2){ hint2.textContent = "已收录，正在打开这篇正文。"; hint2.classList.remove("err"); }
+    setTimeout(function(){ closeLink(); go("article",dupId); },700);
     return;
   }
   linkBusy = true;
@@ -3695,7 +3698,7 @@ function submitLink(){
     if(r.duplicate){
       markStepsDone();
       var h = $id("link-hint");
-      toast("这篇已经收录过了，直接带你过去");
+      toast("已收录，正在打开这篇正文");
       setTimeout(function(){ closeLink(); linkBusy = false; go("article",a.id); },600);
       return;
     }
