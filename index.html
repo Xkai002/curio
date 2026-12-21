@@ -3685,6 +3685,7 @@ function submitLink(){
   if(dupId){
     var hint2 = $id("link-hint");
     if(hint2){ hint2.textContent = "已收录，正在打开这篇正文。"; hint2.classList.remove("err"); }
+    toast("已收录，正在打开这篇正文");
     setTimeout(function(){ closeLink(); go("article",dupId); },700);
     return;
   }
