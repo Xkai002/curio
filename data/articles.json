@@ -1,8 +1,8 @@
 {
  "version": 1,
- "build": "1797768678827",
- "generated": "2026-12-20T20:11:18+08:00",
- "count": 26,
+ "build": "1797853656163",
+ "generated": "2026-12-21T19:47:36+08:00",
+ "count": 27,
  "categories": [
   {
    "id": "ai",
@@ -48,6 +48,28 @@
   }
  ],
  "articles": [
+  {
+   "id": "20261221-cff6708e",
+   "title": "有一份工作，就很不错",
+   "summary": "前些年还一堆整顿职场的声音，现在越来越弱了，落实到实际，更是没几个人真正在整顿的。现在更多的声音是躺平，如果谁稍微努力上进一点，就会立刻被打成工贼，精神资本家，",
+   "account": "请辩",
+   "author": "蔡垒磊",
+   "published_at": 1797827972000,
+   "category_id": "mind",
+   "category_name": "认知思维",
+   "category_hue": "violet",
+   "url": "https://mp.weixin.qq.com/s/wvIhkrdnAWV9XYK6rkp0Ww",
+   "md": "articles/2026/12/20261221-cff6708e/index.md",
+   "mins": 5,
+   "star": 0,
+   "later": 0,
+   "read": 0,
+   "note": "",
+   "note_at": 0,
+   "star_at": 0,
+   "later_at": 0,
+   "later_sort": 0
+  },
   {
    "id": "20261218-a4fef58d",
    "title": "什么时候才可以说放弃？",
